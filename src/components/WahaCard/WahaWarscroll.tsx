@@ -287,6 +287,11 @@ const WahaWarscroll: React.FC = () => {
   const bp = useSelector((s: RootState) => s.battleProfile) ?? initialBattleProfile;
 
   const color = c.warscrollColor || factionColor(factionName);
+  // Like Wahapedia, the ward bubble comes from a "Ward (x+)" keyword.
+  const ward = [...keywordAbilities, ...keywordIdentities]
+    .map((k) => k.match(/^\s*ward\s*\(\s*(\d)\s*\+?\s*\)\s*$/i)?.[1])
+    .find(Boolean)
+    ?.concat("+");
   const faction = (customFactionName?.length ? customFactionName : factionName) || "";
 
   useEffect(() => {
@@ -343,11 +348,10 @@ const WahaWarscroll: React.FC = () => {
         <div className="wsCharLegend">
           <CornerFrame color={color}>
             <div
-              className="AoS_profile"
+              className={ward ? "AoS_profile AoS_profile_Ward" : "AoS_profile"}
               style={
                 {
-                  "--profile-big": `url(${asset("AoS4_profile1")})`,
-                  "--profile-small": `url(${asset("AoS4_profile_small1")})`,
+                  "--profile-big": `url(${asset(ward ? "AoS4_profile_with_FNP1" : "AoS4_profile1")})`,
                 } as React.CSSProperties
               }
             >
@@ -355,6 +359,7 @@ const WahaWarscroll: React.FC = () => {
               <div className="wsWounds">{c.warscrollHealth}</div>
               <div className="wsSave">{c.warscrollSave}</div>
               <div className="wsBravery">{c.warscrollControl}</div>
+              {ward && <div className="wsWard">{ward}</div>}
             </div>
             {c.warscrollLore && (
               <div className="ShowFluff wsLegend">

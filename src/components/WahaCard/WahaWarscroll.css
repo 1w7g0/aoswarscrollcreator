@@ -160,6 +160,12 @@ table.stretchTable {
   text-align: center;
   top: 32px;
 }
+/* Ward bubble (Wahapedia .AoS_profile_Ward uses AoS4_profile_with_FNP1.png, same size as the plain wheel) */
+.wsWard {
+  position: relative;
+  top: -108px;
+  left: 166px;
+}
 .wsLegend {
   font-weight: bold;
   text-align: center;
