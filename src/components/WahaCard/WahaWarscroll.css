@@ -29,7 +29,13 @@
 .wahaScroll {
   margin-top: 72px;
   padding: 8px;
-  overflow-x: auto;
+}
+/* Wahapedia's @media (max-width) breakpoints are applied as container queries,
+   so they follow the preview pane's width rather than the window's. */
+.wahaContainer {
+  container-type: inline-size;
+  container-name: waha;
+  max-width: 1024px;
 }
 
 /* page body equivalent */
@@ -43,8 +49,8 @@
   --abOpacity: 40%;
   display: flex;
   position: relative;
-  width: 1000px;
   box-sizing: content-box;
+  max-width: 1000px;
   padding: 12px;
   background: #ffffff;
   color: #000;
@@ -56,11 +62,17 @@
 .datasheet table {
   font-size: inherit;
 }
+/* Wahapedia uses the browser default box model; MUI's CssBaseline switches to border-box. */
+.datasheet,
+.datasheet * {
+  box-sizing: content-box;
+}
 
 /* ---------- characteristics column ---------- */
 .wsCharLegend {
   float: left;
   width: 225px;
+  flex: 0 0 225px;
   display: flex;
   margin-bottom: -3px;
 }
@@ -97,6 +109,7 @@ table.stretchTable {
   color: var(--font-white);
 }
 .AoS_profile {
+  background-image: var(--profile-big);
   background-repeat: no-repeat;
   color: #ffffff;
   font-size: 26px;
@@ -143,10 +156,16 @@ table.stretchTable {
 .wsBody {
   float: left;
   width: 764px;
+  flex: 1 1 764px;
+  min-width: 0;
   padding-left: 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+.wsHeader_short {
+  display: none;
+  flex: 0 0 100%;
 }
 .nails-header {
   display: flex;
@@ -187,8 +206,7 @@ table.stretchTable {
 
 /* ---------- weapons table ---------- */
 .wsTable {
-  padding: 0 1px 14px 1px;
-  float: none;
+  padding: 0 6px 16px 6px;
 }
 .wTable {
   width: 100%;
@@ -256,6 +274,11 @@ table.stretchTable {
 }
 .wTable td.wsBorderN_ {
   border-width: 0 0 1px 0;
+}
+.wsDataCell_short,
+.wsDataRow_short,
+.wsHeaderCell_short {
+  display: none;
 }
 .wsWeaponAbility {
   filter: opacity(var(--abOpacity));
@@ -440,4 +463,87 @@ table.stretchTable {
   font-weight: bold;
   text-transform: uppercase;
   display: inline-block;
+}
+
+/* ---------- @media only screen and (max-width: 800px) ---------- */
+@container waha (max-width: 800px) {
+  .AoS_profile {
+    background-image: var(--profile-small);
+    width: 144px;
+    height: 145px;
+    font-size: 18px;
+  }
+  .AoS_profile > div {
+    height: auto;
+  }
+  .wsMove {
+    top: 34px;
+    left: 3px;
+  }
+  .wsWounds {
+    top: 38px;
+    left: 43px;
+  }
+  .wsSave {
+    top: 16px;
+    left: 91px;
+  }
+  .wsBravery {
+    top: 20px;
+    left: 0;
+  }
+  .wsLegend {
+    clear: none;
+  }
+  .wsCharLegend {
+    float: unset;
+    width: unset;
+    flex: 0 0 100%;
+    margin-bottom: 0px;
+    padding-bottom: 12px;
+  }
+  .wsBody {
+    width: unset;
+    flex: 0 0 100%;
+    padding-left: 0px;
+  }
+  .wsTable {
+    padding: 0 1px 14px 1px;
+    float: none;
+  }
+  .wsHeader_short {
+    display: block;
+  }
+  .wsHeader_long {
+    display: none;
+  }
+  .datasheet {
+    display: block;
+  }
+}
+
+/* ---------- @media only screen and (max-width: 532px) ---------- */
+@container waha (max-width: 532px) {
+  .Columns2_AoS {
+    column-count: 1;
+  }
+  .wsHeaderCellName_short,
+  .wsHeaderCellName_NoRng_short {
+    display: none;
+  }
+  .wsDataRow_short {
+    text-align: left;
+    display: table-row;
+  }
+  .wsDataCell_short {
+    text-align: left;
+    display: table-cell;
+  }
+  .wsDataCell_long,
+  .wsHeaderCell_long {
+    display: none;
+  }
+  .wsHeaderCell_short {
+    display: inline-block;
+  }
 }

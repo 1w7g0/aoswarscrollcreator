@@ -153,18 +153,36 @@ function WeaponRows({
   ranged: boolean;
   closesTable: boolean;
 }) {
+  // Border classes follow Wahapedia: ranged rows divide after the name (wsBorderL) and before Rng (wsBorderM);
+  // melee rows have no Rng value, so the empty Rng cell carries the divider (wsBorderL). The table's last row
+  // uses the "_" variants, which add the bottom border.
   return (
     <>
       {weapons.map((w, i) => {
-        const last = closesTable && i === weapons.length - 1;
-        const s = (base: string) => base + (last ? "_" : "");
+        const u = closesTable && i === weapons.length - 1 ? "_" : "";
         const o = (w.isOverride ? w.override?.[0] : undefined) as Record<string, boolean> | undefined;
         const range = ranged ? (w as RangedWeaponStats).range : "";
+        const nameB = ranged ? "wsBorderL" : "wsBorderN";
         return (
           <tbody key={i} className={`bkg bkg${i % 2}`}>
+            <tr className="wsDataRow wsDataRow_short">
+              <td colSpan={7} style={{ borderWidth: 0 }}>
+                {w.name}
+                {w.ability && (
+                  <>
+                    {" ["}
+                    <span className="wsWeaponAbility">
+                      <RichText text={w.ability} />
+                    </span>
+                    {"]"}
+                  </>
+                )}
+              </td>
+            </tr>
             <tr className="wsDataRow">
-              <td className={s("wsBorderN")} />
-              <td className={s(last ? "wsBorderN" : "wsBorderL")}>
+              <td className={`wsDataCell_long wsBorderN${u}`} />
+              <td className={`wsDataCell_short ${nameB}${u}`} />
+              <td className={`wsDataCell_long ${nameB}${u}`}>
                 {w.name}
                 {w.ability && (
                   <>
@@ -175,19 +193,59 @@ function WeaponRows({
                   </>
                 )}
               </td>
-              <td className={`${s(last ? "wsBorderL" : "wsBorderM")} wsCell`}>
+              <td className={`${ranged ? "wsBorderM" : "wsBorderL"}${u} wsCell`}>
                 {ranged ? stat(range ? range.replace(/"?$/, '"') : "", o?.range) : ""}
               </td>
-              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.atk, o?.atk)}</td>
-              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.toHit, o?.toHit)}</td>
-              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.toWound, o?.toWound)}</td>
-              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.rend, o?.rend)}</td>
-              <td className={`${s("wsBorderR")} wsCell`}>{stat(w.damage, o?.damage)}</td>
+              <td className={`wsBorderM${u} wsCell`}>{stat(w.atk, o?.atk)}</td>
+              <td className={`wsBorderM${u} wsCell`}>{stat(w.toHit, o?.toHit)}</td>
+              <td className={`wsBorderM${u} wsCell`}>{stat(w.toWound, o?.toWound)}</td>
+              <td className={`wsBorderM${u} wsCell`}>{stat(w.rend, o?.rend)}</td>
+              <td className={`wsBorderR${u} wsCell`}>{stat(w.damage, o?.damage)}</td>
             </tr>
           </tbody>
         );
       })}
     </>
+  );
+}
+
+function WeaponHeader({ ranged }: { ranged: boolean }) {
+  const cls = ranged ? "wsHeaderCellName_RangedWeapons" : "wsHeaderCellName_MeleeWeapons";
+  const icon = { backgroundImage: `url(${asset(ranged ? "abShooting" : "abOffensive")})` };
+  return (
+    <tbody>
+      <tr className="wsHeaderRow">
+        <td className={`${cls} wsDataCell_long`} style={icon} />
+        <td className="wsHeaderCellName">
+          <div className={`${cls} wsDataCell_short`} style={icon} />
+          <span className="wsDataCell_long">{ranged ? "RANGED WEAPONS" : "MELEE WEAPONS"}</span>
+        </td>
+        <td className="wsHeaderCell">{ranged ? "Rng" : ""}</td>
+        <td className="wsHeaderCell">{"Atk"}</td>
+        <td className="wsHeaderCell">{"Hit"}</td>
+        <td className="wsHeaderCell">{"Wnd"}</td>
+        <td className="wsHeaderCell">{"Rnd"}</td>
+        <td className="wsHeaderCell">{"Dmg"}</td>
+      </tr>
+    </tbody>
+  );
+}
+
+function Title({ faction, name, subtype, short }: { faction: string; name: string; subtype: string; short: boolean }) {
+  return (
+    <div className={short ? "wsHeader_short" : "wsHeader_long"}>
+      <div className="nails-header">
+        <span className="nails">•</span>
+        {faction} WARSCROLL
+        <span className="nails">•</span>
+      </div>
+      <div className="wsHeaderWrap_c">
+        <div className="wsHeader">
+          <div className="wsHeaderIn">{name || "Unnamed Warscroll"}</div>
+          {subtype && <div className="wsSubtype">{subtype}</div>}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -232,10 +290,20 @@ const WahaWarscroll: React.FC = () => {
 
   return (
     <Box component="main" className="wahaScroll">
+      <div className="wahaContainer">
       <div className="datasheet" ref={ref} style={{ ["--ds-color" as string]: color }}>
+        <Title faction={faction} name={c.warscrollName} subtype={c.warscrollSubtype} short />
         <div className="wsCharLegend">
           <CornerFrame color={color}>
-            <div className="AoS_profile" style={{ backgroundImage: `url(${asset("AoS4_profile1")})` }}>
+            <div
+              className="AoS_profile"
+              style={
+                {
+                  "--profile-big": `url(${asset("AoS4_profile1")})`,
+                  "--profile-small": `url(${asset("AoS4_profile_small1")})`,
+                } as React.CSSProperties
+              }
+            >
               <div className="wsMove">{c.warscrollMove ? c.warscrollMove.replace(/"?$/, '"') : "-"}</div>
               <div className="wsWounds">{c.warscrollHealth}</div>
               <div className="wsSave">{c.warscrollSave}</div>
@@ -251,58 +319,20 @@ const WahaWarscroll: React.FC = () => {
 
         <div className="wsBody">
           <div className="wsBodyTop">
-            <div className="nails-header">
-              <span className="nails">•</span>
-              {faction} WARSCROLL
-              <span className="nails">•</span>
-            </div>
-            <div className="wsHeaderWrap_c">
-              <div className="wsHeader">
-                <div className="wsHeaderIn">{c.warscrollName || "Unnamed Warscroll"}</div>
-                {c.warscrollSubtype && <div className="wsSubtype">{c.warscrollSubtype}</div>}
-              </div>
-            </div>
+            <Title faction={faction} name={c.warscrollName} subtype={c.warscrollSubtype} short={false} />
 
             {(ranged.length > 0 || melee.length > 0) && (
               <div className="wsTable">
                 <table className="wTable">
                   {ranged.length > 0 && (
                     <>
-                      <tbody>
-                        <tr className="wsHeaderRow">
-                          <td
-                            className="wsHeaderCellName_RangedWeapons"
-                            style={{ backgroundImage: `url(${asset("abShooting")})` }}
-                          />
-                          <td className="wsHeaderCellName">{"RANGED WEAPONS"}</td>
-                          <td className="wsHeaderCell">{"Rng"}</td>
-                          <td className="wsHeaderCell">{"Atk"}</td>
-                          <td className="wsHeaderCell">{"Hit"}</td>
-                          <td className="wsHeaderCell">{"Wnd"}</td>
-                          <td className="wsHeaderCell">{"Rnd"}</td>
-                          <td className="wsHeaderCell">{"Dmg"}</td>
-                        </tr>
-                      </tbody>
+                      <WeaponHeader ranged />
                       <WeaponRows weapons={ranged} ranged closesTable={melee.length === 0} />
                     </>
                   )}
                   {melee.length > 0 && (
                     <>
-                      <tbody>
-                        <tr className="wsHeaderRow">
-                          <td
-                            className="wsHeaderCellName_MeleeWeapons"
-                            style={{ backgroundImage: `url(${asset("abOffensive")})` }}
-                          />
-                          <td className="wsHeaderCellName">{"MELEE WEAPONS"}</td>
-                          <td className="wsHeaderCell"></td>
-                          <td className="wsHeaderCell">{"Atk"}</td>
-                          <td className="wsHeaderCell">{"Hit"}</td>
-                          <td className="wsHeaderCell">{"Wnd"}</td>
-                          <td className="wsHeaderCell">{"Rnd"}</td>
-                          <td className="wsHeaderCell">{"Dmg"}</td>
-                        </tr>
-                      </tbody>
+                      <WeaponHeader ranged={false} />
                       <WeaponRows weapons={melee} ranged={false} closesTable />
                     </>
                   )}
@@ -417,6 +447,7 @@ const WahaWarscroll: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
     </Box>
   );
