@@ -124,8 +124,17 @@ function AbilityBlock({ ability, last }: { ability: Ability; last: boolean }) {
         )}
         {ability.effect_desc && (
           <>
-            <br />
-            <br />
+            {/* Wahapedia: <br><br> after a Declare line, otherwise the same <div><br></div> gap Declare gets */}
+            {ability.declare_desc ? (
+              <>
+                <br />
+                <br />
+              </>
+            ) : (
+              <div>
+                <br />
+              </div>
+            )}
             <b>Effect:</b> <RichText text={ability.effect_desc} />
           </>
         )}
