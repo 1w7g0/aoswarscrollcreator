@@ -16,7 +16,14 @@ import Typography from "@mui/material/Typography";
 
 import ExportData from "../HandleData/ExportData";
 import { ImportData, applyWarscrollData } from "../HandleData/ImportData";
-import { createShareLink, readShareLink, clearShareLink } from "../HandleData/ShareLink";
+import {
+  createShareLink,
+  readShareLink,
+  clearShareLink,
+  isShareLink,
+  SHARE_EXPIRY_DAYS,
+} from "../HandleData/ShareLink";
+import Tooltip from "@mui/material/Tooltip";
 import { store, persistor } from "../../store/store";
 import LinkIcon from "@mui/icons-material/Link";
 import Snackbar from "@mui/material/Snackbar";
@@ -35,20 +42,29 @@ export default function ResponsiveDrawer() {
 
   const [toast, setToast] = React.useState("");
 
+  const [sharing, setSharing] = React.useState(false);
+
   const handleShare = async () => {
+    setSharing(true);
     try {
-      const url = await createShareLink(store.getState());
+      const { url, expires } = await createShareLink(store.getState());
       await navigator.clipboard.writeText(url);
-      setToast(`Share link copied (${url.length} characters)`);
+      setToast(
+        expires
+          ? `Link copied. It expires on ${expires.toLocaleDateString()}, so keep a Save JSON copy too.`
+          : "Couldn't reach dpaste, so a long link was copied instead (it doesn't expire)."
+      );
     } catch (e) {
       console.error("Share link failed", e);
       setToast("Couldn't create a share link");
+    } finally {
+      setSharing(false);
     }
   };
 
-  // Open a warscroll from a share link (#w=...) once saved state has loaded, so it isn't overwritten.
+  // Open a warscroll from a share link once saved state has loaded, so it isn't overwritten.
   React.useEffect(() => {
-    if (!location.hash.startsWith("#w=")) return;
+    if (!isShareLink()) return;
     const load = () =>
       readShareLink()
         .then((data) => {
@@ -59,7 +75,12 @@ export default function ResponsiveDrawer() {
         })
         .catch((e) => {
           console.error("Bad share link", e);
-          setToast("That share link is broken or incomplete");
+          clearShareLink();
+          setToast(
+            e instanceof Error && e.message === "expired"
+              ? `That share link has expired (links last ${SHARE_EXPIRY_DAYS} days)`
+              : "That share link is broken or couldn't be loaded"
+          );
         });
     if (persistor.getState().bootstrapped) {
       load();
@@ -312,9 +333,19 @@ export default function ResponsiveDrawer() {
           <Button color="inherit" startIcon={<CloudUpload />} onClick={() => importData()} sx={{ mr: 1 }}>
             {"Load JSON"}
           </Button>
-          <Button color="inherit" startIcon={<LinkIcon />} onClick={handleShare} sx={{ mr: 1 }}>
-            {"Share link"}
-          </Button>
+          <Tooltip title={`Copies a short link. Links expire after ${SHARE_EXPIRY_DAYS} days, so keep a Save JSON copy.`}>
+            <span>
+              <Button
+                color="inherit"
+                startIcon={<LinkIcon />}
+                onClick={handleShare}
+                disabled={sharing}
+                sx={{ mr: 1 }}
+              >
+                {sharing ? "Sharing…" : "Share link"}
+              </Button>
+            </span>
+          </Tooltip>
           <Button color="inherit" startIcon={<Download />} onClick={handleDownload}>
             {"PNG"}
           </Button>
@@ -322,7 +353,7 @@ export default function ResponsiveDrawer() {
       </AppBar>
       <Snackbar
         open={!!toast}
-        autoHideDuration={4000}
+        autoHideDuration={7000}
         onClose={() => setToast("")}
         message={toast}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
