@@ -77,7 +77,7 @@ function CornerFrame({ color, children }: { color: string; children: React.React
   );
 }
 
-function AbilityBlock({ ability }: { ability: Ability }) {
+function AbilityBlock({ ability, last }: { ability: Ability; last: boolean }) {
   const lc = ability.ability_line_color ?? "";
   const color = HEADER_COLORS[lc] ?? (lc.startsWith("#") ? lc : "#000000");
   const header = `${ability.ability_restriction ?? ""}${ability.ability_timing ?? ""}`.trim() || "Passive";
@@ -137,7 +137,12 @@ function AbilityBlock({ ability }: { ability: Ability }) {
           </div>
         </div>
       )}
-      <br />
+      {/* Wahapedia spaces abilities with <div><br></div>, except after the last one */}
+      {!last && (
+        <div>
+          <br />
+        </div>
+      )}
     </div>
   );
 }
@@ -420,13 +425,16 @@ const WahaWarscroll: React.FC = () => {
               )}
 
               {abilities.map((a, i) => (
-                <AbilityBlock key={i} ability={a} />
+                <AbilityBlock key={i} ability={a} last={i === abilities.length - 1} />
               ))}
             </div>
           </div>
 
           {(keywordAbilities.length > 0 || keywordIdentities.length > 0) && (
             <div className="wsBodyBottom">
+              <div style={{ clear: "both" }}>
+                <br />
+              </div>
               <table className="wsKeywordTable">
                 <tbody>
                   <tr>

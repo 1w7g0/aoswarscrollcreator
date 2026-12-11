@@ -224,6 +224,26 @@ export default function ResponsiveDrawer() {
           >
             {" by Lordbaconbane"}
           </Typography>
+          <Typography
+            variant="h5"
+            component="div"
+            sx={{
+              ml: { xs: 0.5, sm: 1.5 },
+              fontSize: { xs: "1rem", sm: "1.5rem" }, // Smaller font size on mobile
+            }}
+          >
+            {"Waha-edition "}
+          </Typography>
+          <Typography
+            variant="h6"
+            sx={{
+              fontStyle: "italic",
+              whiteSpace: "pre-wrap",
+              fontSize: { xs: "0.5rem", sm: "1.25rem" }, // Smaller font size on mobile
+            }}
+          >
+            {" by Halite"}
+          </Typography>
           <IconButton
             color="inherit"
             aria-label="open drawer"

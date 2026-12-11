@@ -57,6 +57,8 @@
   font-family: "times new roman", sans-serif;
   font-size: 17.6px;
   line-height: normal;
+  letter-spacing: normal;
+  text-rendering: optimizeLegibility;
   text-align: left;
 }
 .datasheet table {
@@ -145,7 +147,6 @@ table.stretchTable {
   top: 32px;
 }
 .wsLegend {
-  clear: both;
   font-weight: bold;
   text-align: center;
   padding: 2px;
@@ -156,7 +157,7 @@ table.stretchTable {
 .wsBody {
   float: left;
   width: 764px;
-  flex: 1 1 764px;
+  flex: 0 1 764px;
   min-width: 0;
   padding-left: 10px;
   display: flex;
@@ -320,10 +321,11 @@ table.stretchTable {
 .wsDescription {
   font-weight: bold;
 }
-.wsDescription ul,
-.wsBullets {
-  margin: 1em 0;
-  padding-left: 40px;
+/* main1.css global: ul { margin-block: 0.5em; padding-inline-start: 30px; } */
+.datasheet ul {
+  margin-block: 0.5em;
+  margin-inline: 0;
+  padding-inline-start: 30px;
 }
 .wsLoadoutBody {
   font-weight: normal;
@@ -467,6 +469,10 @@ table.stretchTable {
 
 /* ---------- @media only screen and (max-width: 800px) ---------- */
 @container waha (max-width: 800px) {
+  /* Wahapedia: body { font-size: 0.9em } -> 14.4px */
+  .datasheet {
+    font-size: 14.4px;
+  }
   .AoS_profile {
     background-image: var(--profile-small);
     width: 144px;
@@ -491,9 +497,6 @@ table.stretchTable {
   .wsBravery {
     top: 20px;
     left: 0;
-  }
-  .wsLegend {
-    clear: none;
   }
   .wsCharLegend {
     float: unset;
