@@ -6,6 +6,8 @@ export interface CharacteristicState {
   warscrollHealth: string;
   warscrollControl: string;
   warscrollSave: string;
+  warscrollLore: string;
+  warscrollColor: string;
 }
 
 const initialState: CharacteristicState = {
@@ -15,6 +17,8 @@ const initialState: CharacteristicState = {
   warscrollHealth: "1",
   warscrollControl: "1",
   warscrollSave: "-",
+  warscrollLore: "",
+  warscrollColor: "#774c3a",
 };
 
 // Our slice!
@@ -41,6 +45,12 @@ export const characteristicSlice = createSlice({
     setWarscrollSave: (state, action: PayloadAction<string>) => {
       state.warscrollSave = action.payload;
     },
+    setWarscrollLore: (state, action: PayloadAction<string>) => {
+      state.warscrollLore = action.payload;
+    },
+    setWarscrollColor: (state, action: PayloadAction<string>) => {
+      state.warscrollColor = action.payload;
+    },
     resetCharacteristics: () => initialState,
   },
   // "Create slice will infer the state tupe from the initialState argument"
@@ -53,6 +63,8 @@ export const {
   setWarscrollHealth,
   setWarscrollMove,
   setWarscrollSave,
+  setWarscrollLore,
+  setWarscrollColor,
   resetCharacteristics,
 } = characteristicSlice.actions;
 

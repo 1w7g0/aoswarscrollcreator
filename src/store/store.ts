@@ -9,6 +9,7 @@ import { keywordsSlice } from "../components/Keywords/KeywordsSlice";
 import { loadoutSlice } from "../components/Loadouts/LoadoutSlice";
 import { warscrollCardSlice } from "../components/WarscrollCard/WarscrollCardSlice";
 import { weaponsSlice } from "../components/Weapons/WeaponsSlice";
+import { battleProfileSlice } from "../components/BattleProfile/BattleProfileSlice";
 
 // Combine reducers
 const rootReducer = combineReducers({
@@ -19,6 +20,7 @@ const rootReducer = combineReducers({
   weapons: weaponsSlice.reducer,
   abilities: abilitiesSlice.reducer,
   loadout: loadoutSlice.reducer,
+  battleProfile: battleProfileSlice.reducer,
 });
 
 // Persist config

@@ -8,6 +8,8 @@ import {
   setWarscrollName,
   setWarscrollSave,
   setWarscrollSubtype,
+  setWarscrollLore,
+  setWarscrollColor,
 } from "../Characteristics/CharacteristicsSlice";
 import { setAllWeaponNames, setMeleeWeapons, setRangedWeapons } from "../Weapons/WeaponsSlice";
 import {
@@ -18,6 +20,7 @@ import {
 } from "../GrandAlliances/GrandAlliancsSlice";
 import { setAbilities } from "../Abilities/AbilitiesSlice";
 import { setLoadoutBody, setLoadoutPoints } from "../Loadouts/LoadoutSlice";
+import { setBattleProfile } from "../BattleProfile/BattleProfileSlice";
 // Import other slice actions as needed
 
 export const ImportData = () => {
@@ -55,10 +58,16 @@ export const ImportData = () => {
           dispatch(setWarscrollMove(data.characteristics.warscrollMove));
         if (data.characteristics.warscrollSave)
           dispatch(setWarscrollSave(data.characteristics.warscrollSave));
-        if (data.characteristics.warscrollSave)
+        if (data.characteristics.warscrollControl)
           dispatch(setWarscrollControl(data.characteristics.warscrollControl));
         if (data.characteristics.warscrollHealth)
           dispatch(setWarscrollHealth(data.characteristics.warscrollHealth));
+
+        dispatch(setWarscrollLore(data.characteristics.warscrollLore ?? ""));
+        if (data.characteristics.warscrollColor) dispatch(setWarscrollColor(data.characteristics.warscrollColor));
+
+        // Battle profile
+        dispatch(setBattleProfile(data.battleProfile ?? {}));
 
         // Weapons
         if (data.weapons.meleeWeaponStats) dispatch(setMeleeWeapons(data.weapons.meleeWeaponStats));

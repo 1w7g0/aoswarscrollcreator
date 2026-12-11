@@ -21,9 +21,7 @@ import {
   AbilityIcon,
   AbilityKeywords,
   AbilityBanner,
-  AbilityTimingText,
   AbilityType,
-  AbilityUsageRestrictions,
   AbilityLineColor,
   AbilityTypeIcon,
   AbilityIconPath,
@@ -49,6 +47,7 @@ import { validateNumericInput } from "../WarscrollCard/WarscrollUtils";
 import { Delete, MoreVert } from "@mui/icons-material";
 import { moveAccordionUp, moveAccordionDown } from "../Layout/AccordianUtility";
 import { useUndo, InputType } from "../Layout/Undo";
+import TimingBuilder, { TimingParts } from "./TimingBuilder";
 
 const abilityTypeIconHeight = 24;
 const abilityTypeIconWidth = 24;
@@ -70,6 +69,7 @@ export interface Ability {
   ability_icon_type_path: string;
   ability_restriction: string;
   isBattleDamaged: boolean;
+  timing_parts?: TimingParts;
 }
 
 export default function Abilities() {
@@ -149,7 +149,7 @@ export default function Abilities() {
         const updatedAbility = { ...ability, [field]: value };
         if (typeof secondValue === "string" && secondField != "isBattleDamaged") {
           if (secondField && secondValue) {
-            updatedAbility[secondField] = secondValue;
+            (updatedAbility as Record<string, unknown>)[secondField] = secondValue;
           }
         }
 
@@ -163,6 +163,10 @@ export default function Abilities() {
     });
 
     dispatch(setAbilities(newAbilities));
+  };
+
+  const updateAbility = (index: number, patch: Partial<Ability>) => {
+    dispatch(setAbilities(abilities.map((a, i) => (i === index ? { ...a, ...patch } : a))));
   };
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -299,13 +303,14 @@ export default function Abilities() {
               {/* Ability phase/special */}
               <FormControl>
                 <Typography variant="body1" component="div">
-                  {"Ability phase/special (determines color)"}
+                  {"Header colour (set automatically from the timing; override here)"}
                 </Typography>
                 <FormLabel id="ability-phase/special">
                   <RadioGroup
                     row
                     aria-label="ability-phase/special-radio-button-group"
                     name="ability-phase/special-radio-buttons-group"
+                    value={ability.ability_banner}
                     sx={{ mb: 1 }}
                   >
                     <FormControlLabel
@@ -764,61 +769,12 @@ export default function Abilities() {
                 />
               )}
 
-              {/* Ability restrictions */}
-              <Typography variant="body1" component="div" sx={{ mt: 1 }}>
-                {"Ability timing & restrictions"}
-              </Typography>
-
-              <Autocomplete
-                clearIcon={false}
-                options={AbilityUsageRestrictions}
-                fullWidth
-                freeSolo
-                onChange={(_event, value) => {
-                  if (value !== null) {
-                    handleInputAbilityChange(index, "ability_restriction", value);
-                  }
-                }}
-                renderTags={(value, props) =>
-                  value.map((option, index) => <Chip label={option} {...props({ index })} />)
-                }
-                renderInput={(params) => (
-                  <TextField
-                    sx={{ mt: 1, mb: 1 }}
-                    onChange={(e) => {
-                      handleInputAbilityChange(index, "ability_restriction", e.target.value);
-                    }}
-                    label="Ability Restrictions (Once Per Turn (Army), etc)"
-                    {...params}
-                    id="ability-keywords"
-                  />
-                )}
-              />
-              {/* Ability timing */}
-              <Autocomplete
-                clearIcon={false}
-                options={AbilityTimingText}
-                fullWidth
-                freeSolo
-                onChange={(_event, value) => {
-                  if (value !== null) {
-                    handleInputAbilityChange(index, "ability_timing", value);
-                  }
-                }}
-                renderTags={(value, props) =>
-                  value.map((option, index) => <Chip label={option} {...props({ index })} />)
-                }
-                renderInput={(params) => (
-                  <TextField
-                    sx={{ mb: 2 }}
-                    onChange={(e) => {
-                      handleInputAbilityChange(index, "ability_timing", e.target.value);
-                    }}
-                    label="Ability Timing (Passive, End of Any Turn, Any Combat Phase, etc))"
-                    {...params}
-                    id="ability-keywords"
-                  />
-                )}
+              {/* Ability timing & restriction */}
+              <TimingBuilder
+                restriction={ability.ability_restriction ?? ""}
+                timing={ability.ability_timing ?? ""}
+                parts={ability.timing_parts}
+                onChange={(update) => updateAbility(index, update)}
               />
               {/* Ability type */}
               <FormControl>

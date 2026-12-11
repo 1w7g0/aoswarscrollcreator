@@ -240,16 +240,16 @@ export default function ResponsiveDrawer() {
             }}
           ></Box>
 
-          {/* PDF related icons */}
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            size="large"
-            sx={{ justifyContent: "right" }}
-            onClick={handleDownload}
-          >
-            <Download />
-          </IconButton>
+          {/* Save / load / export */}
+          <Button color="inherit" startIcon={<CloudDownload />} onClick={() => exportData()} sx={{ mr: 1 }}>
+            {"Save JSON"}
+          </Button>
+          <Button color="inherit" startIcon={<CloudUpload />} onClick={() => importData()} sx={{ mr: 1 }}>
+            {"Load JSON"}
+          </Button>
+          <Button color="inherit" startIcon={<Download />} onClick={handleDownload}>
+            {"PNG"}
+          </Button>
         </Toolbar>
       </AppBar>
 

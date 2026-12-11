@@ -13,6 +13,7 @@ import RangedWeapons from "../Weapons/RangedWeapons";
 import Abilities from "../Abilities/Abilities";
 import Loadout from "../Loadouts/Loadouts";
 import Legal from "./Legal";
+import BattleProfile from "../BattleProfile/BattleProfile";
 const theme = createTheme({
   typography: {
     fontFamily: "Minion Pro, Arial, sans-serif",
@@ -82,11 +83,22 @@ export default function AccordianLayout() {
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel3-content" id="panel3-header">
           <ThemeProvider theme={theme}>
             <Typography variant="h6" component="div" fontFamily={"Minion Pro"}>
-              {"Unit Loadout & Info"}
+              {"Unit Loadout (bullets under Battle Profile)"}
             </Typography>
           </ThemeProvider>
         </AccordionSummary>
         <Loadout />
+      </Accordion>
+      {/*Battle Profile*/}
+      <Accordion sx={{ maxWidth: accordianWidth }}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel3-content" id="panel3-header">
+          <ThemeProvider theme={theme}>
+            <Typography variant="h6" component="div" fontFamily={"Minion Pro"}>
+              {"Battle Profile"}
+            </Typography>
+          </ThemeProvider>
+        </AccordionSummary>
+        <BattleProfile />
       </Accordion>
       {/*Abilities*/}
       <Accordion sx={{ maxWidth: accordianWidth }}>

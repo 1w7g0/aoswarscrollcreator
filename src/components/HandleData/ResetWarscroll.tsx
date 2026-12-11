@@ -5,6 +5,7 @@ import { resetCharacteristics } from "../Characteristics/CharacteristicsSlice";
 import { resetLoadout } from "../Loadouts/LoadoutSlice";
 import { resetKeywords } from "../Keywords/KeywordsSlice";
 import { resetWeapons } from "../Weapons/WeaponsSlice";
+import { resetBattleProfile } from "../BattleProfile/BattleProfileSlice";
 
 const ResetWarscroll = () => {
   const dispatch = useDispatch();
@@ -15,6 +16,7 @@ const ResetWarscroll = () => {
     dispatch(resetKeywords());
     dispatch(resetLoadout());
     dispatch(resetWeapons());
+    dispatch(resetBattleProfile());
   };
 
   return useResetWarscroll;

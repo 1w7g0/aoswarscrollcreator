@@ -8,6 +8,8 @@ import {
   setWarscrollName,
   setWarscrollSubtype,
   setWarscrollSave,
+  setWarscrollLore,
+  setWarscrollColor,
 } from "./CharacteristicsSlice";
 import { validateDiceInput, validateNumericInput } from "../WarscrollCard/WarscrollUtils";
 import { useState } from "react";
@@ -21,6 +23,8 @@ export default function Characteristics() {
   const save = useSelector((state: RootState) => state.characteristics.warscrollSave);
   const name = useSelector((state: RootState) => state.characteristics.warscrollName);
   const subtype = useSelector((state: RootState) => state.characteristics.warscrollSubtype);
+  const color = useSelector((state: RootState) => state.characteristics.warscrollColor) ?? "#774c3a";
+  const lore = useSelector((state: RootState) => state.characteristics.warscrollLore) ?? "";
 
   const [errors, setErrors] = useState({
     move: false,
@@ -173,6 +177,23 @@ export default function Characteristics() {
           </MenuItem>
         ))}
       </TextField>
+      <TextField
+        sx={{ m: 1, width: "22ch" }}
+        type="color"
+        id="warscroll-color"
+        label="Warscroll colour"
+        value={color}
+        onChange={(e) => dispatch(setWarscrollColor(e.target.value))}
+      ></TextField>
+      <TextField
+        sx={{ m: 1 }}
+        fullWidth
+        multiline
+        id="lore"
+        label="Unit description / lore (shown under the characteristics)"
+        value={lore}
+        onChange={(e) => dispatch(setWarscrollLore(e.target.value))}
+      ></TextField>
     </AccordionDetails>
   );
 }

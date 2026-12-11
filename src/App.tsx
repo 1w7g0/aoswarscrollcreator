@@ -8,7 +8,7 @@ import { Box } from "@mui/material";
 
 import "../public/fonts/Minion Pro Regular.ttf";
 import { PersistGate } from "redux-persist/integration/react";
-import WarscrollCard from "./components/WarscrollCard/WarscrollCard";
+import WahaWarscroll from "./components/WahaCard/WahaWarscroll";
 import { persistor, store } from "./store/store";
 import { Provider } from "react-redux";
 import AccordianLayout from "./components/Layout/AccordianLayout";
@@ -28,11 +28,11 @@ function App() {
             <ResponsiveDrawer />
             <Box sx={{ flexGrow: 1, width: "90%" }}>
               <Grid container spacing={1}>
-                <Grid xs={12} md={6}>
+                <Grid xs={12} md={5}>
                   <AccordianLayout />
                 </Grid>
-                <Grid xs={12} md={6}>
-                  <WarscrollCard />
+                <Grid xs={12} md={7}>
+                  <WahaWarscroll />
                 </Grid>
               </Grid>
             </Box>

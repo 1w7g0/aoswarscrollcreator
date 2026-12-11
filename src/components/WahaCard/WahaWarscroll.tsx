@@ -1,0 +1,425 @@
+import React, { useEffect, useRef } from "react";
+import { Box } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import { toPng } from "html-to-image";
+import { RootState } from "../../store/store";
+import { resetDownload } from "../WarscrollCard/WarscrollCardSlice";
+import { Ability } from "../Abilities/Abilities";
+import { AbilityLineColor } from "../Abilities/AbilitiesInfo";
+import { initialBattleProfile } from "../BattleProfile/BattleProfileSlice";
+import { MeleeWeaponStats } from "../Weapons/MeleeWeapons";
+import { RangedWeaponStats } from "../Weapons/RangedWeapons";
+import RichText, { KeywordList } from "./WahaRichText";
+import "./WahaWarscroll.css";
+
+/*
+ * Markup mirrors wahapedia.ru/aos4 warscroll pages (class names kept the same)
+ * so WahaWarscroll.css can follow their stylesheet rule-for-rule.
+ */
+
+const asset = (name: string) => `${import.meta.env.BASE_URL}waha/${name}.png`;
+
+export const DEFAULT_WARSCROLL_COLOR = "#774c3a";
+
+/** Wahapedia ability header colours, keyed by the app's phase colour values. */
+const HEADER_COLORS: Record<string, string> = {
+  [AbilityLineColor.start_deployment]: "#000000",
+  [AbilityLineColor.hero]: "#76602b",
+  [AbilityLineColor.move]: "#606362",
+  [AbilityLineColor.shoot]: "#28435c",
+  [AbilityLineColor.charge]: "#a34d14",
+  [AbilityLineColor.combat]: "#802022",
+  [AbilityLineColor.end]: "#5e4a79",
+  [AbilityLineColor.defensive]: "#3d5b26",
+};
+
+const ICONS: Record<string, string> = {
+  "Battle Damaged": "abDamage",
+  Control: "abControl",
+  Defensive: "abDefensive",
+  Movement: "abMovement",
+  Offensive: "abOffensive",
+  Rallying: "abRallying",
+  Shooting: "abShooting",
+  Special: "abSpecial",
+};
+
+/** Black PNG shape recoloured to `color` (replaces Wahapedia's per-faction CSS filters). */
+const masked = (name: string, color: string): React.CSSProperties => ({
+  backgroundColor: color,
+  WebkitMaskImage: `url(${asset(name)})`,
+  maskImage: `url(${asset(name)})`,
+});
+
+function CornerFrame({ color, children }: { color: string; children: React.ReactNode }) {
+  const c = (n: number) => <td className={`Corner22f_${n}`} style={masked(`Corner22_${n}f`, color)} />;
+  return (
+    <div className="Corner22f stretchTable" style={{ padding: 0, width: "100%", boxSizing: "border-box" }}>
+      <table className="stretchTable">
+        <tbody>
+          <tr>
+            {c(1)}
+            {c(2)}
+            {c(3)}
+          </tr>
+          <tr>
+            {c(8)}
+            <td className="Corner22f_9">{children}</td>
+            {c(4)}
+          </tr>
+          <tr>
+            {c(7)}
+            {c(6)}
+            {c(5)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AbilityBlock({ ability }: { ability: Ability }) {
+  const color = HEADER_COLORS[ability.ability_line_color] ?? "#000000";
+  const header = `${ability.ability_restriction ?? ""}${ability.ability_timing ?? ""}`.trim() || "Passive";
+  const icon = ICONS[ability.ability_icon];
+  const value = ability.ability_type && ability.ability_type !== "Standard" ? ability.ability_type_value : "";
+  const keywords = (ability.keywords ?? "").split(",").filter((k) => k.trim());
+
+  return (
+    <div className="BreakInsideAvoid">
+      <table className="abTable">
+        <tbody>
+          <tr>
+            <td className="abCut" style={masked("abCutLeft", color)} />
+            <td className="abHeader" style={{ backgroundColor: color }}>
+              {value && <span className="abValue">{value}</span>}
+              {icon && <img className="abLogo" src={asset(icon)} alt="" />}
+              <RichText text={header} />
+            </td>
+            <td className="abCut" style={masked("abCutRight", color)} />
+          </tr>
+        </tbody>
+      </table>
+      <div style={{ borderColor: color }} className="abBody abIsReaction">
+        <b>
+          {(ability.name || "Ability").toUpperCase()}
+          {ability.name_desc && ":"}
+        </b>{" "}
+        {ability.name_desc && (
+          <span className="legend4">
+            <RichText text={ability.name_desc} />
+            <div className="spc" />
+          </span>
+        )}
+        {ability.declare_desc && (
+          <>
+            <div>
+              <br />
+            </div>
+            <b>Declare:</b> <RichText text={ability.declare_desc} />
+          </>
+        )}
+        {ability.effect_desc && (
+          <>
+            <br />
+            <br />
+            <b>Effect:</b> <RichText text={ability.effect_desc} />
+          </>
+        )}
+      </div>
+      {keywords.length > 0 && (
+        <div className="abKeywords" style={{ borderColor: color }}>
+          <div className="abKeywordsHeader" style={{ backgroundColor: color }}>
+            {"KEYWORDS"}
+          </div>
+          <div className="abKeywordsBodyText">
+            <KeywordList items={keywords} />
+          </div>
+        </div>
+      )}
+      <br />
+    </div>
+  );
+}
+
+const stat = (value: string, overridden?: boolean) => (overridden ? "See below" : value || "-");
+
+function WeaponRows({
+  weapons,
+  ranged,
+  closesTable,
+}: {
+  weapons: (MeleeWeaponStats | RangedWeaponStats)[];
+  ranged: boolean;
+  closesTable: boolean;
+}) {
+  return (
+    <>
+      {weapons.map((w, i) => {
+        const last = closesTable && i === weapons.length - 1;
+        const s = (base: string) => base + (last ? "_" : "");
+        const o = (w.isOverride ? w.override?.[0] : undefined) as Record<string, boolean> | undefined;
+        const range = ranged ? (w as RangedWeaponStats).range : "";
+        return (
+          <tbody key={i} className={`bkg bkg${i % 2}`}>
+            <tr className="wsDataRow">
+              <td className={s("wsBorderN")} />
+              <td className={s(last ? "wsBorderN" : "wsBorderL")}>
+                {w.name}
+                {w.ability && (
+                  <>
+                    <br />
+                    <span className="wsWeaponAbility">
+                      <RichText text={w.ability} />
+                    </span>
+                  </>
+                )}
+              </td>
+              <td className={`${s(last ? "wsBorderL" : "wsBorderM")} wsCell`}>
+                {ranged ? stat(range ? range.replace(/"?$/, '"') : "", o?.range) : ""}
+              </td>
+              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.atk, o?.atk)}</td>
+              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.toHit, o?.toHit)}</td>
+              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.toWound, o?.toWound)}</td>
+              <td className={`${s("wsBorderM")} wsCell`}>{stat(w.rend, o?.rend)}</td>
+              <td className={`${s("wsBorderR")} wsCell`}>{stat(w.damage, o?.damage)}</td>
+            </tr>
+          </tbody>
+        );
+      })}
+    </>
+  );
+}
+
+const WahaWarscroll: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const dispatch = useDispatch();
+  const triggerDownload = useSelector((s: RootState) => s.warscroll.triggerDownload);
+
+  const factionName = useSelector((s: RootState) => s.faction.factionName);
+  const customFactionName = useSelector((s: RootState) => s.faction.customFactionName);
+  const c = useSelector((s: RootState) => s.characteristics);
+  const keywordIdentities = useSelector((s: RootState) => s.keywords.keywordIdentities);
+  const keywordAbilities = useSelector((s: RootState) => s.keywords.keywordAbilities);
+  const melee = useSelector((s: RootState) => s.weapons.meleeWeaponStats);
+  const ranged = useSelector((s: RootState) => s.weapons.rangedWeaponStats);
+  const abilities = useSelector((s: RootState) => s.abilities.abilities);
+  const loadoutBody = useSelector((s: RootState) => s.loadout.body);
+  const loadoutPoints = useSelector((s: RootState) => s.loadout.points);
+  const bp = useSelector((s: RootState) => s.battleProfile) ?? initialBattleProfile;
+
+  const color = c.warscrollColor || DEFAULT_WARSCROLL_COLOR;
+  const faction = (customFactionName?.length ? customFactionName : factionName) || "";
+
+  useEffect(() => {
+    if (!triggerDownload) return;
+    const node = ref.current;
+    if (node) {
+      toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" })
+        .then((url) => {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = (c.warscrollName || "warscroll") + "_Warscroll.png";
+          a.click();
+        })
+        .catch((e) => console.error("PNG export failed", e));
+    }
+    dispatch(resetDownload());
+  }, [triggerDownload, dispatch, c.warscrollName]);
+
+  const hasProfile = bp.unitSize || bp.points || bp.baseSize || bp.canBeReinforced || bp.regimentOptions || bp.notes;
+  const points = loadoutPoints.filter((p) => p.trim());
+
+  return (
+    <Box component="main" className="wahaScroll">
+      <div className="datasheet" ref={ref} style={{ ["--ds-color" as string]: color }}>
+        <div className="wsCharLegend">
+          <CornerFrame color={color}>
+            <div className="AoS_profile" style={{ backgroundImage: `url(${asset("AoS4_profile1")})` }}>
+              <div className="wsMove">{c.warscrollMove ? c.warscrollMove.replace(/"?$/, '"') : "-"}</div>
+              <div className="wsWounds">{c.warscrollHealth}</div>
+              <div className="wsSave">{c.warscrollSave}</div>
+              <div className="wsBravery">{c.warscrollControl}</div>
+            </div>
+            {c.warscrollLore && (
+              <div className="ShowFluff wsLegend">
+                <RichText text={c.warscrollLore} />
+              </div>
+            )}
+          </CornerFrame>
+        </div>
+
+        <div className="wsBody">
+          <div className="wsBodyTop">
+            <div className="nails-header">
+              <span className="nails">•</span>
+              {faction} WARSCROLL
+              <span className="nails">•</span>
+            </div>
+            <div className="wsHeaderWrap_c">
+              <div className="wsHeader">
+                <div className="wsHeaderIn">{c.warscrollName || "Unnamed Warscroll"}</div>
+                {c.warscrollSubtype && <div className="wsSubtype">{c.warscrollSubtype}</div>}
+              </div>
+            </div>
+
+            {(ranged.length > 0 || melee.length > 0) && (
+              <div className="wsTable">
+                <table className="wTable">
+                  {ranged.length > 0 && (
+                    <>
+                      <tbody>
+                        <tr className="wsHeaderRow">
+                          <td
+                            className="wsHeaderCellName_RangedWeapons"
+                            style={{ backgroundImage: `url(${asset("abShooting")})` }}
+                          />
+                          <td className="wsHeaderCellName">{"RANGED WEAPONS"}</td>
+                          <td className="wsHeaderCell">{"Rng"}</td>
+                          <td className="wsHeaderCell">{"Atk"}</td>
+                          <td className="wsHeaderCell">{"Hit"}</td>
+                          <td className="wsHeaderCell">{"Wnd"}</td>
+                          <td className="wsHeaderCell">{"Rnd"}</td>
+                          <td className="wsHeaderCell">{"Dmg"}</td>
+                        </tr>
+                      </tbody>
+                      <WeaponRows weapons={ranged} ranged closesTable={melee.length === 0} />
+                    </>
+                  )}
+                  {melee.length > 0 && (
+                    <>
+                      <tbody>
+                        <tr className="wsHeaderRow">
+                          <td
+                            className="wsHeaderCellName_MeleeWeapons"
+                            style={{ backgroundImage: `url(${asset("abOffensive")})` }}
+                          />
+                          <td className="wsHeaderCellName">{"MELEE WEAPONS"}</td>
+                          <td className="wsHeaderCell"></td>
+                          <td className="wsHeaderCell">{"Atk"}</td>
+                          <td className="wsHeaderCell">{"Hit"}</td>
+                          <td className="wsHeaderCell">{"Wnd"}</td>
+                          <td className="wsHeaderCell">{"Rnd"}</td>
+                          <td className="wsHeaderCell">{"Dmg"}</td>
+                        </tr>
+                      </tbody>
+                      <WeaponRows weapons={melee} ranged={false} closesTable />
+                    </>
+                  )}
+                </table>
+              </div>
+            )}
+
+            <div className="Columns2_AoS">
+              {hasProfile && (
+                <>
+                  <div className="BreakInsideAvoid PitchedBattleProfile">
+                    <div className="wsAbilityHeader">{"BATTLE PROFILE"}</div>
+                    <br />
+                    {bp.unitSize && (
+                      <>
+                        <span className="redfont">Unit Size</span>
+                        <b>: </b>
+                        {bp.unitSize}
+                        {"      "}
+                      </>
+                    )}
+                    {bp.points && (
+                      <>
+                        <span className="redfont">Points</span>
+                        <b>: </b>
+                        {bp.points}
+                      </>
+                    )}
+                    {(bp.unitSize || bp.points) && <br />}
+                    {bp.baseSize && (
+                      <>
+                        <span className="redfont">Base size</span>
+                        <b>: </b>
+                        {bp.baseSize}
+                        <br />
+                      </>
+                    )}
+                    {bp.canBeReinforced && (
+                      <div>
+                        <b>Can be reinforced: </b>
+                        {bp.canBeReinforced}
+                      </div>
+                    )}
+                    {bp.regimentOptions && (
+                      <div>
+                        <b>Regiment Options: </b>
+                        <RichText text={bp.regimentOptions} />
+                      </div>
+                    )}
+                    {bp.notes && (
+                      <div>
+                        <b>Notes: </b>
+                        <RichText text={bp.notes} />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <br />
+                  </div>
+                </>
+              )}
+
+              {(loadoutBody || points.length > 0) && (
+                <div className="BreakInsideAvoid">
+                  <span className="wsDescription">
+                    {loadoutBody && (
+                      <div className="wsLoadoutBody">
+                        <RichText text={loadoutBody} />
+                      </div>
+                    )}
+                    {points.length > 0 && (
+                      <ul>
+                        {points.map((p, i) => (
+                          <li key={i}>
+                            <RichText text={p} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div>
+                      <br />
+                    </div>
+                  </span>
+                </div>
+              )}
+
+              {abilities.map((a, i) => (
+                <AbilityBlock key={i} ability={a} />
+              ))}
+            </div>
+          </div>
+
+          {(keywordAbilities.length > 0 || keywordIdentities.length > 0) && (
+            <div className="wsBodyBottom">
+              <table className="wsKeywordTable">
+                <tbody>
+                  <tr>
+                    <td rowSpan={2} className="wsKeywordHeader">
+                      <div style={{ fontWeight: 700, fontFamily: "'Minion-Pro',serif" }}>{"KEYWORDS"}</div>
+                    </td>
+                    <td className="wsKeywordLine1">
+                      <KeywordList items={keywordAbilities} />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="wsKeywordLine2">
+                      <KeywordList items={keywordIdentities} />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </Box>
+  );
+};
+
+export default WahaWarscroll;
