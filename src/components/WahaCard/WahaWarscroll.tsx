@@ -18,6 +18,9 @@ import "./WahaWarscroll.css";
  * so WahaWarscroll.css can follow their stylesheet rule-for-rule.
  */
 
+/** .wahaContainer width: Wahapedia's 1000px desktop datasheet plus 12px padding each side. */
+const CARD_WIDTH = 1024;
+
 const asset = (name: string) => `${import.meta.env.BASE_URL}waha/${name}.png`;
 
 /** Wahapedia ability header colours, keyed by the app's phase colour values. */
@@ -257,6 +260,8 @@ function Title({ faction, name, subtype, short }: { faction: string; name: strin
 const WahaWarscroll: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
   const triggerDownload = useSelector((s: RootState) => s.warscroll.triggerDownload);
 
@@ -278,34 +283,47 @@ const WahaWarscroll: React.FC = () => {
   useEffect(() => {
     if (!triggerDownload) return;
     const node = ref.current;
-    const box = boxRef.current;
-    if (node && box) {
-      // Always export the full desktop layout, however narrow the preview pane is right now.
-      const prevWidth = box.style.width;
-      box.style.width = "1024px";
-      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
-      frame()
-        .then(frame)
-        .then(() => toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" }))
+    if (node) {
+      // The on-screen scale is a transform on an ancestor, so the export is always full size.
+      toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" })
         .then((url) => {
           const a = document.createElement("a");
           a.href = url;
           a.download = (c.warscrollName || "warscroll") + "_Warscroll.png";
           a.click();
         })
-        .catch((e) => console.error("PNG export failed", e))
-        .finally(() => {
-          box.style.width = prevWidth;
-        });
+        .catch((e) => console.error("PNG export failed", e));
     }
     dispatch(resetDownload());
   }, [triggerDownload, dispatch, c.warscrollName]);
+
+  // Fixed desktop layout. When the pane is narrower (small window or browser zoom), the card is
+  // laid out at full size and shrunk like a picture, so its formatting never changes.
+  useEffect(() => {
+    const outer = outerRef.current;
+    const fitBox = fitRef.current;
+    const box = boxRef.current;
+    if (!outer || !fitBox || !box) return;
+    const fit = () => {
+      const cs = getComputedStyle(outer);
+      const available = outer.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const scale = Math.min(1, available / CARD_WIDTH);
+      box.style.transform = scale < 1 ? `scale(${scale})` : "";
+      fitBox.style.height = `${box.offsetHeight * scale}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(outer);
+    ro.observe(box); // card height changes as content is edited
+    return () => ro.disconnect();
+  }, []);
 
   const hasProfile = bp.unitSize || bp.points || bp.baseSize || bp.canBeReinforced || bp.regimentOptions || bp.notes;
   const points = loadoutPoints.filter((p) => p.trim());
 
   return (
-    <Box component="main" className="wahaScroll">
+    <Box component="main" className="wahaScroll" ref={outerRef}>
+      <div className="wahaFit" ref={fitRef}>
       <div className="wahaContainer" ref={boxRef}>
       <div className="datasheet" ref={ref} style={{ ["--ds-color" as string]: color }}>
         <Title faction={faction} name={c.warscrollName} subtype={c.warscrollSubtype} short />
@@ -466,6 +484,7 @@ const WahaWarscroll: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
       </div>
     </Box>

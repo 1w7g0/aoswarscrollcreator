@@ -29,13 +29,15 @@
 .wahaScroll {
   margin-top: 72px;
   padding: 8px;
+  /* overflow + min-width keep the fixed-width card from widening the page column */
+  min-width: 0;
+  overflow: hidden;
 }
-/* Wahapedia's @media (max-width) breakpoints are applied as container queries,
-   so they follow the preview pane's width rather than the window's. */
+/* Always Wahapedia's desktop layout (1000px + padding). WahaWarscroll shrinks it with a transform
+   when the pane is narrower, so browser zoom or small windows never reflow the card. */
 .wahaContainer {
-  container-type: inline-size;
-  container-name: waha;
-  max-width: 1024px;
+  width: 1024px;
+  transform-origin: top left;
 }
 
 /* page body equivalent */
@@ -473,89 +475,4 @@ table.stretchTable {
   font-weight: bold;
   text-transform: uppercase;
   display: inline-block;
-}
-
-/* ---------- @media only screen and (max-width: 800px) ---------- */
-@container waha (max-width: 800px) {
-  /* Wahapedia: body { font-size: 0.9em } -> 14.4px */
-  .datasheet {
-    font-size: 14.4px;
-  }
-  .AoS_profile {
-    background-image: var(--profile-small);
-    width: 144px;
-    height: 145px;
-    font-size: 18px;
-  }
-  .AoS_profile > div {
-    height: auto;
-  }
-  .wsMove {
-    top: 34px;
-    left: 3px;
-  }
-  .wsWounds {
-    top: 38px;
-    left: 43px;
-  }
-  .wsSave {
-    top: 16px;
-    left: 91px;
-  }
-  .wsBravery {
-    top: 20px;
-    left: 0;
-  }
-  .wsCharLegend {
-    float: unset;
-    width: unset;
-    flex: 0 0 100%;
-    margin-bottom: 0px;
-    padding-bottom: 12px;
-  }
-  .wsBody {
-    width: unset;
-    flex: 0 0 100%;
-    padding-left: 0px;
-  }
-  .wsTable {
-    padding: 0 1px 14px 1px;
-    float: none;
-  }
-  .wsHeader_short {
-    display: block;
-  }
-  .wsHeader_long {
-    display: none;
-  }
-  .datasheet {
-    /* block on Wahapedia; flow-root so the floated .wsBody stays inside the white card */
-    display: flow-root;
-  }
-}
-
-/* ---------- @media only screen and (max-width: 532px) ---------- */
-@container waha (max-width: 532px) {
-  .Columns2_AoS {
-    column-count: 1;
-  }
-  .wsHeaderCellName_short,
-  .wsHeaderCellName_NoRng_short {
-    display: none;
-  }
-  .wsDataRow_short {
-    text-align: left;
-    display: table-row;
-  }
-  .wsDataCell_short {
-    text-align: left;
-    display: table-cell;
-  }
-  .wsDataCell_long,
-  .wsHeaderCell_long {
-    display: none;
-  }
-  .wsHeaderCell_short {
-    display: inline-block;
-  }
 }
