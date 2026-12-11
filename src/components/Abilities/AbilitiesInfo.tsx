@@ -71,7 +71,7 @@ export const AbilityPhase = [
 ];
 
 export const AbilityUsageRestrictions = [
-  "Once Per Turn",
+  "Once Per Turn, ",
   "Once Per Turn (Army), ",
   "Once Per Battle (Army), ",
   "Once Per Battle, ",
@@ -93,11 +93,14 @@ export const AbilityTimingText = [
   "Enemy Movement Phase",
   "Enemy Shooting Phase",
   "Passive",
+  "Reaction: Opponent declared a Fight ability",
+  "Reaction: Opponent declared a Shoot ability",
   "Reaction: Opponent declared a Spell ability",
   "Reaction: Opponent declared an ATTACK ability",
   "Reaction: This unit was picked as the target of a non-Core ability",
   "Reaction: You declared a Charge ability for this unit",
   "Reaction: You declared a Fight ability for this unit",
+  "Reaction: You declared a Shoot ability for this unit",
   "Reaction: You declared an ATTACK ability",
   "Start of Any Turn",
   "Start of Enemy Turn",
@@ -113,9 +116,12 @@ export const AbilityTimingMutuallyExclusive = [
   "Passive",
   "Reaction: Opponent declared an ATTACK ability",
   "Reaction: Opponent declared a Spell ability",
+  "Reaction: Opponent declared a Fight ability",
+  "Reaction: Opponent declared a Shoot ability",
   "Reaction: You declared a Charge ability for this unit",
   "Reaction: This unit was picked as the target of a non-Core ability",
   "Reaction: You declared a Fight ability for this unit",
+  "Reaction: You declared a Shoot ability for this unit",
   "Reaction: You declared an ATTACK ability",
 ];
 
