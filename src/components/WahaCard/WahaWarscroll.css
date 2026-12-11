@@ -120,7 +120,7 @@ table.stretchTable {
 }
 .stretchTable td.Corner22f_9 {
   padding: 4px;
-  vertical-align: top;
+  vertical-align: middle;
   background-color: var(--ds-color);
   color: var(--font-white);
 }
