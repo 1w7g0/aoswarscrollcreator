@@ -8,6 +8,7 @@ export interface CharacteristicState {
   warscrollSave: string;
   warscrollLore: string;
   warscrollColor: string;
+  warscrollCentered: boolean;
 }
 
 const initialState: CharacteristicState = {
@@ -19,6 +20,7 @@ const initialState: CharacteristicState = {
   warscrollSave: "-",
   warscrollLore: "",
   warscrollColor: "", // "" = use the faction colour
+  warscrollCentered: false, // stat wheel + description: top of the colour bar, or centred
 };
 
 // Our slice!
@@ -51,6 +53,9 @@ export const characteristicSlice = createSlice({
     setWarscrollColor: (state, action: PayloadAction<string>) => {
       state.warscrollColor = action.payload;
     },
+    setWarscrollCentered: (state, action: PayloadAction<boolean>) => {
+      state.warscrollCentered = action.payload;
+    },
     resetCharacteristics: () => initialState,
   },
   // "Create slice will infer the state tupe from the initialState argument"
@@ -65,6 +70,7 @@ export const {
   setWarscrollSave,
   setWarscrollLore,
   setWarscrollColor,
+  setWarscrollCentered,
   resetCharacteristics,
 } = characteristicSlice.actions;
 

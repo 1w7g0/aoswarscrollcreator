@@ -1,4 +1,4 @@
-import { AccordionDetails, MenuItem, TextField } from "@mui/material";
+import { AccordionDetails, FormControlLabel, MenuItem, Switch, TextField } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import {
@@ -10,6 +10,7 @@ import {
   setWarscrollSave,
   setWarscrollLore,
   setWarscrollColor,
+  setWarscrollCentered,
 } from "./CharacteristicsSlice";
 import { validateDiceInput, validateNumericInput } from "../WarscrollCard/WarscrollUtils";
 import { useState } from "react";
@@ -28,6 +29,7 @@ export default function Characteristics() {
   const customColor = useSelector((state: RootState) => state.characteristics.warscrollColor) ?? "";
   const factionName = useSelector((state: RootState) => state.faction.factionName);
   const color = customColor || factionColor(factionName);
+  const centered = useSelector((state: RootState) => state.characteristics.warscrollCentered) ?? false;
   const lore = useSelector((state: RootState) => state.characteristics.warscrollLore) ?? "";
 
   const [errors, setErrors] = useState({
@@ -194,6 +196,11 @@ export default function Characteristics() {
           {"Use faction colour"}
         </Button>
       )}
+      <FormControlLabel
+        sx={{ m: 1 }}
+        control={<Switch checked={centered} onChange={(e) => dispatch(setWarscrollCentered(e.target.checked))} />}
+        label="Centre stats in the colour bar"
+      />
       <TextField
         sx={{ m: 1 }}
         fullWidth

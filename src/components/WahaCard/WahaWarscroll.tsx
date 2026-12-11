@@ -345,7 +345,7 @@ const WahaWarscroll: React.FC = () => {
       <div className="wahaContainer" ref={boxRef}>
       <div className="datasheet" ref={ref} style={{ ["--ds-color" as string]: color }}>
         <Title faction={faction} name={c.warscrollName} subtype={c.warscrollSubtype} short />
-        <div className="wsCharLegend">
+        <div className={c.warscrollCentered ? "wsCharLegend wsCharCentered" : "wsCharLegend"}>
           <CornerFrame color={color}>
             <div
               className={ward ? "AoS_profile AoS_profile_Ward" : "AoS_profile"}

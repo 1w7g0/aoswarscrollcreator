@@ -120,9 +120,12 @@ table.stretchTable {
 }
 .stretchTable td.Corner22f_9 {
   padding: 4px;
-  vertical-align: middle;
+  vertical-align: top;
   background-color: var(--ds-color);
   color: var(--font-white);
+}
+.wsCharCentered .stretchTable td.Corner22f_9 {
+  vertical-align: middle;
 }
 .AoS_profile {
   background-image: var(--profile-big);
