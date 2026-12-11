@@ -141,6 +141,8 @@ interface Props {
   restriction: string; // stored with trailing ", " for backwards compatibility
   timing: string;
   parts?: TimingParts;
+  /** true when the user picked a custom header colour, so timing changes leave it alone */
+  keepColor?: boolean;
   onChange: (update: {
     ability_restriction?: string;
     ability_timing?: string;
@@ -168,7 +170,7 @@ const freeSolo = (
   />
 );
 
-export default function TimingBuilder({ restriction, timing, parts, onChange }: Props) {
+export default function TimingBuilder({ restriction, timing, parts, keepColor, onChange }: Props) {
   const p: TimingParts = { ...defaultTimingParts, ...(parts ?? { kind: timing ? "custom" : "fixed" }) };
   const restrictionValue = restriction.replace(/,\s*$/, "");
 
@@ -176,7 +178,7 @@ export default function TimingBuilder({ restriction, timing, parts, onChange }: 
     const next = { ...p, ...patch };
     const out: Parameters<Props["onChange"]>[0] = { timing_parts: next };
     if (next.kind !== "custom") out.ability_timing = buildTiming(next);
-    const c = colorForTiming(next);
+    const c = keepColor ? null : colorForTiming(next);
     if (c) {
       out.ability_banner = c.banner;
       out.ability_line_color = c.color;

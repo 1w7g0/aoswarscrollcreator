@@ -18,7 +18,7 @@ const initialState: CharacteristicState = {
   warscrollControl: "1",
   warscrollSave: "-",
   warscrollLore: "",
-  warscrollColor: "#774c3a",
+  warscrollColor: "", // "" = use the faction colour
 };
 
 // Our slice!

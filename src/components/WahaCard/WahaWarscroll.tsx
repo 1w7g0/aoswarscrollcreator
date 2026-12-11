@@ -10,6 +10,7 @@ import { initialBattleProfile } from "../BattleProfile/BattleProfileSlice";
 import { MeleeWeaponStats } from "../Weapons/MeleeWeapons";
 import { RangedWeaponStats } from "../Weapons/RangedWeapons";
 import RichText, { KeywordList } from "./WahaRichText";
+import { factionColor } from "../GrandAlliances/FactionColors";
 import "./WahaWarscroll.css";
 
 /*
@@ -18,8 +19,6 @@ import "./WahaWarscroll.css";
  */
 
 const asset = (name: string) => `${import.meta.env.BASE_URL}waha/${name}.png`;
-
-export const DEFAULT_WARSCROLL_COLOR = "#774c3a";
 
 /** Wahapedia ability header colours, keyed by the app's phase colour values. */
 const HEADER_COLORS: Record<string, string> = {
@@ -79,7 +78,8 @@ function CornerFrame({ color, children }: { color: string; children: React.React
 }
 
 function AbilityBlock({ ability }: { ability: Ability }) {
-  const color = HEADER_COLORS[ability.ability_line_color] ?? "#000000";
+  const lc = ability.ability_line_color ?? "";
+  const color = HEADER_COLORS[lc] ?? (lc.startsWith("#") ? lc : "#000000");
   const header = `${ability.ability_restriction ?? ""}${ability.ability_timing ?? ""}`.trim() || "Passive";
   const icon = ICONS[ability.ability_icon];
   const value = ability.ability_type && ability.ability_type !== "Standard" ? ability.ability_type_value : "";
@@ -208,7 +208,7 @@ const WahaWarscroll: React.FC = () => {
   const loadoutPoints = useSelector((s: RootState) => s.loadout.points);
   const bp = useSelector((s: RootState) => s.battleProfile) ?? initialBattleProfile;
 
-  const color = c.warscrollColor || DEFAULT_WARSCROLL_COLOR;
+  const color = c.warscrollColor || factionColor(factionName);
   const faction = (customFactionName?.length ? customFactionName : factionName) || "";
 
   useEffect(() => {

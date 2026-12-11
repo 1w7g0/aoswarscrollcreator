@@ -13,6 +13,8 @@ import {
 } from "./CharacteristicsSlice";
 import { validateDiceInput, validateNumericInput } from "../WarscrollCard/WarscrollUtils";
 import { useState } from "react";
+import { Button } from "@mui/material";
+import { factionColor } from "../GrandAlliances/FactionColors";
 
 export default function Characteristics() {
   const dispatch = useDispatch();
@@ -23,7 +25,9 @@ export default function Characteristics() {
   const save = useSelector((state: RootState) => state.characteristics.warscrollSave);
   const name = useSelector((state: RootState) => state.characteristics.warscrollName);
   const subtype = useSelector((state: RootState) => state.characteristics.warscrollSubtype);
-  const color = useSelector((state: RootState) => state.characteristics.warscrollColor) ?? "#774c3a";
+  const customColor = useSelector((state: RootState) => state.characteristics.warscrollColor) ?? "";
+  const factionName = useSelector((state: RootState) => state.faction.factionName);
+  const color = customColor || factionColor(factionName);
   const lore = useSelector((state: RootState) => state.characteristics.warscrollLore) ?? "";
 
   const [errors, setErrors] = useState({
@@ -181,10 +185,15 @@ export default function Characteristics() {
         sx={{ m: 1, width: "22ch" }}
         type="color"
         id="warscroll-color"
-        label="Warscroll colour"
+        label={customColor ? "Warscroll colour (custom)" : "Warscroll colour (faction)"}
         value={color}
         onChange={(e) => dispatch(setWarscrollColor(e.target.value))}
       ></TextField>
+      {customColor && (
+        <Button sx={{ m: 1 }} variant="outlined" onClick={() => dispatch(setWarscrollColor(""))}>
+          {"Use faction colour"}
+        </Button>
+      )}
       <TextField
         sx={{ m: 1 }}
         fullWidth

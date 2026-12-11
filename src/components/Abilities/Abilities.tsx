@@ -449,6 +449,27 @@ export default function Abilities() {
                       }
                       label="Defensive (Green)"
                     />
+                    <FormControlLabel
+                      value="custom"
+                      checked={(ability.ability_line_color ?? "").startsWith("#")}
+                      control={
+                        <Radio
+                          onChange={() =>
+                            updateAbility(index, { ability_line_color: "#555555", ability_banner: "custom" })
+                          }
+                        />
+                      }
+                      label={
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                          {"Custom"}
+                          <input
+                            type="color"
+                            value={(ability.ability_line_color ?? "").startsWith("#") ? ability.ability_line_color : "#555555"}
+                            onChange={(e) => updateAbility(index, { ability_line_color: e.target.value, ability_banner: "custom" })}
+                          />
+                        </Box>
+                      }
+                    />
                   </RadioGroup>
                 </FormLabel>
               </FormControl>
@@ -774,6 +795,7 @@ export default function Abilities() {
                 restriction={ability.ability_restriction ?? ""}
                 timing={ability.ability_timing ?? ""}
                 parts={ability.timing_parts}
+                keepColor={(ability.ability_line_color ?? "").startsWith("#")}
                 onChange={(update) => updateAbility(index, update)}
               />
               {/* Ability type */}
