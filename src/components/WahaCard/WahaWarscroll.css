@@ -61,6 +61,14 @@
   text-rendering: optimizeLegibility;
   text-align: left;
 }
+/* User text can contain long unbroken words; never let them widen the card. */
+.datasheet .wsLegend,
+.datasheet .abBody,
+.datasheet .wsDescription,
+.datasheet .wsHeaderIn,
+.datasheet .PitchedBattleProfile {
+  overflow-wrap: anywhere;
+}
 .datasheet table {
   font-size: inherit;
 }
