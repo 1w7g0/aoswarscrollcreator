@@ -21,10 +21,55 @@ import {
 import { setAbilities } from "../Abilities/AbilitiesSlice";
 import { setLoadoutBody, setLoadoutPoints } from "../Loadouts/LoadoutSlice";
 import { setBattleProfile } from "../BattleProfile/BattleProfileSlice";
-// Import other slice actions as needed
+import { AppDispatch } from "../../store/store";
+
+/** Loads a saved warscroll (JSON file or share link) into the store. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const applyWarscrollData = (dispatch: AppDispatch, data: any) => {
+  const faction = data.faction ?? {};
+  const ch = data.characteristics ?? {};
+  const weapons = data.weapons ?? {};
+  const loadout = data.loadout ?? {};
+  const keywords = data.keywords ?? {};
+
+  // Faction
+  if (faction.grandAlliance) dispatch(setGrandAlliance(faction.grandAlliance));
+  if (faction.factionName) dispatch(setFactionName(faction.factionName));
+  if (faction.factionTemplate) dispatch(setFactionTemplate(faction.factionTemplate));
+  if (faction.factionWeaponBanner) dispatch(setFactionWeaponBanner(faction.factionWeaponBanner));
+
+  // Characteristics
+  if (ch.warscrollName) dispatch(setWarscrollName(ch.warscrollName));
+  if (ch.warscrollSubtype) dispatch(setWarscrollSubtype(ch.warscrollSubtype));
+  if (ch.warscrollMove) dispatch(setWarscrollMove(ch.warscrollMove));
+  if (ch.warscrollSave) dispatch(setWarscrollSave(ch.warscrollSave));
+  if (ch.warscrollControl) dispatch(setWarscrollControl(ch.warscrollControl));
+  if (ch.warscrollHealth) dispatch(setWarscrollHealth(ch.warscrollHealth));
+  dispatch(setWarscrollLore(ch.warscrollLore ?? ""));
+  dispatch(setWarscrollColor(ch.warscrollColor ?? ""));
+
+  // Battle profile
+  dispatch(setBattleProfile(data.battleProfile ?? {}));
+
+  // Weapons
+  if (weapons.meleeWeaponStats) dispatch(setMeleeWeapons(weapons.meleeWeaponStats));
+  if (weapons.rangedWeaponStats) dispatch(setRangedWeapons(weapons.rangedWeaponStats));
+  if (weapons.allWeaponNames) dispatch(setAllWeaponNames(weapons.allWeaponNames));
+
+  // Abilities
+  if (data.abilities?.abilities) dispatch(setAbilities(data.abilities.abilities));
+
+  // Loadouts
+  if (loadout.body !== undefined) dispatch(setLoadoutBody(loadout.body));
+  if (loadout.points) dispatch(setLoadoutPoints(loadout.points));
+
+  // Keywords
+  if (keywords.keywordAbilities) dispatch(setKeywordAbility(keywords.keywordAbilities));
+  if (keywords.keywordIdentities) dispatch(setKeywordIdentity(keywords.keywordIdentities));
+};
 
 export const ImportData = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -32,66 +77,16 @@ export const ImportData = () => {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        console.log("Trying");
         const fileContent = e.target?.result as string;
-        const data = JSON.parse(fileContent);
-
         if (!fileContent) {
           console.error("File content is empty");
           return;
         }
-        console.log("Parsed Data:", data); // Log the entire parsed object
-
-        // Faction
-        if (data.faction.grandAlliance) dispatch(setGrandAlliance(data.faction.grandAlliance));
-        if (data.faction.factionName) dispatch(setFactionName(data.faction.factionName));
-        if (data.faction.factionTemplate) dispatch(setFactionTemplate(data.faction.factionTemplate));
-        if (data.faction.factionWeaponBanner)
-          dispatch(setFactionWeaponBanner(data.faction.factionWeaponBanner));
-
-        // Characteristics
-        if (data.characteristics.warscrollName)
-          dispatch(setWarscrollName(data.characteristics.warscrollName));
-        if (data.characteristics.warscrollSubtype)
-          dispatch(setWarscrollSubtype(data.characteristics.warscrollSubtype));
-        if (data.characteristics.warscrollMove)
-          dispatch(setWarscrollMove(data.characteristics.warscrollMove));
-        if (data.characteristics.warscrollSave)
-          dispatch(setWarscrollSave(data.characteristics.warscrollSave));
-        if (data.characteristics.warscrollControl)
-          dispatch(setWarscrollControl(data.characteristics.warscrollControl));
-        if (data.characteristics.warscrollHealth)
-          dispatch(setWarscrollHealth(data.characteristics.warscrollHealth));
-
-        dispatch(setWarscrollLore(data.characteristics.warscrollLore ?? ""));
-        if (data.characteristics.warscrollColor) dispatch(setWarscrollColor(data.characteristics.warscrollColor));
-
-        // Battle profile
-        dispatch(setBattleProfile(data.battleProfile ?? {}));
-
-        // Weapons
-        if (data.weapons.meleeWeaponStats) dispatch(setMeleeWeapons(data.weapons.meleeWeaponStats));
-        if (data.weapons.rangedWeaponStats) dispatch(setRangedWeapons(data.weapons.rangedWeaponStats));
-
-        // Weapon names
-        if (data.weapons.allWeaponNames) dispatch(setAllWeaponNames(data.weapons.allWeaponNames));
-
-        // Abilities
-        if (data.abilities.abilities) dispatch(setAbilities(data.abilities.abilities));
-
-        // Loadouts
-        if (data.loadout.body) dispatch(setLoadoutBody(data.loadout.body));
-        if (data.loadout.points) dispatch(setLoadoutPoints(data.loadout.points));
-
-        // Keywords
-        if (data.keywords.keywordAbilities) dispatch(setKeywordAbility(data.keywords.keywordAbilities));
-        if (data.keywords.keywordIdentities) dispatch(setKeywordIdentity(data.keywords.keywordIdentities));
-
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
+        applyWarscrollData(dispatch, JSON.parse(fileContent));
       } catch (error) {
         console.error("Error parsing JSON:", error);
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = "";
       }
     };
     reader.readAsText(file);

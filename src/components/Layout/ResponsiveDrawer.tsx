@@ -15,7 +15,11 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 
 import ExportData from "../HandleData/ExportData";
-import { ImportData } from "../HandleData/ImportData";
+import { ImportData, applyWarscrollData } from "../HandleData/ImportData";
+import { createShareLink, readShareLink, clearShareLink } from "../HandleData/ShareLink";
+import { store, persistor } from "../../store/store";
+import LinkIcon from "@mui/icons-material/Link";
+import Snackbar from "@mui/material/Snackbar";
 
 import { initDownload } from "../WarscrollCard/WarscrollCardSlice";
 import { useDispatch } from "react-redux";
@@ -28,6 +32,47 @@ export default function ResponsiveDrawer() {
   const [isResetPrompt, setIsResetPrompt] = React.useState(false);
 
   const dispatch = useDispatch();
+
+  const [toast, setToast] = React.useState("");
+
+  const handleShare = async () => {
+    try {
+      const url = await createShareLink(store.getState());
+      await navigator.clipboard.writeText(url);
+      setToast(`Share link copied (${url.length} characters)`);
+    } catch (e) {
+      console.error("Share link failed", e);
+      setToast("Couldn't create a share link");
+    }
+  };
+
+  // Open a warscroll from a share link (#w=...) once saved state has loaded, so it isn't overwritten.
+  React.useEffect(() => {
+    if (!location.hash.startsWith("#w=")) return;
+    const load = () =>
+      readShareLink()
+        .then((data) => {
+          if (!data) return;
+          applyWarscrollData(store.dispatch, data);
+          clearShareLink();
+          setToast("Loaded shared warscroll");
+        })
+        .catch((e) => {
+          console.error("Bad share link", e);
+          setToast("That share link is broken or incomplete");
+        });
+    if (persistor.getState().bootstrapped) {
+      load();
+      return;
+    }
+    const unsubscribe = persistor.subscribe(() => {
+      if (persistor.getState().bootstrapped) {
+        unsubscribe();
+        load();
+      }
+    });
+    return unsubscribe;
+  }, []);
 
   const handleDownload = () => {
     dispatch(initDownload()); // Dispatch the downloadImage action
@@ -232,7 +277,7 @@ export default function ResponsiveDrawer() {
               fontSize: { xs: "1rem", sm: "1.5rem" }, // Smaller font size on mobile
             }}
           >
-            {"Waha-edition "}
+            {"Wah-edition "}
           </Typography>
           <Typography
             variant="h6"
@@ -267,11 +312,21 @@ export default function ResponsiveDrawer() {
           <Button color="inherit" startIcon={<CloudUpload />} onClick={() => importData()} sx={{ mr: 1 }}>
             {"Load JSON"}
           </Button>
+          <Button color="inherit" startIcon={<LinkIcon />} onClick={handleShare} sx={{ mr: 1 }}>
+            {"Share link"}
+          </Button>
           <Button color="inherit" startIcon={<Download />} onClick={handleDownload}>
             {"PNG"}
           </Button>
         </Toolbar>
       </AppBar>
+      <Snackbar
+        open={!!toast}
+        autoHideDuration={4000}
+        onClose={() => setToast("")}
+        message={toast}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      />
 
       {/* Box with drawer */}
       <Box

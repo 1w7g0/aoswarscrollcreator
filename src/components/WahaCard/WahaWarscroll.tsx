@@ -256,6 +256,7 @@ function Title({ faction, name, subtype, short }: { faction: string; name: strin
 
 const WahaWarscroll: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
   const triggerDownload = useSelector((s: RootState) => s.warscroll.triggerDownload);
 
@@ -277,15 +278,25 @@ const WahaWarscroll: React.FC = () => {
   useEffect(() => {
     if (!triggerDownload) return;
     const node = ref.current;
-    if (node) {
-      toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" })
+    const box = boxRef.current;
+    if (node && box) {
+      // Always export the full desktop layout, however narrow the preview pane is right now.
+      const prevWidth = box.style.width;
+      box.style.width = "1024px";
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+      frame()
+        .then(frame)
+        .then(() => toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" }))
         .then((url) => {
           const a = document.createElement("a");
           a.href = url;
           a.download = (c.warscrollName || "warscroll") + "_Warscroll.png";
           a.click();
         })
-        .catch((e) => console.error("PNG export failed", e));
+        .catch((e) => console.error("PNG export failed", e))
+        .finally(() => {
+          box.style.width = prevWidth;
+        });
     }
     dispatch(resetDownload());
   }, [triggerDownload, dispatch, c.warscrollName]);
@@ -295,7 +306,7 @@ const WahaWarscroll: React.FC = () => {
 
   return (
     <Box component="main" className="wahaScroll">
-      <div className="wahaContainer">
+      <div className="wahaContainer" ref={boxRef}>
       <div className="datasheet" ref={ref} style={{ ["--ds-color" as string]: color }}>
         <Title faction={faction} name={c.warscrollName} subtype={c.warscrollSubtype} short />
         <div className="wsCharLegend">

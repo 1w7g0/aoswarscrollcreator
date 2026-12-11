@@ -529,7 +529,8 @@ table.stretchTable {
     display: none;
   }
   .datasheet {
-    display: block;
+    /* block on Wahapedia; flow-root so the floated .wsBody stays inside the white card */
+    display: flow-root;
   }
 }
 
