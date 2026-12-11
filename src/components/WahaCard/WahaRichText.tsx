@@ -10,7 +10,13 @@ import React from "react";
 const CAPS_WORD = /(\b[A-Z][A-Z'’!-]*[A-Z!](?:\s*\(\d+[+/]?\d*\))?)/g;
 
 export function Keyword({ word }: { word: string }) {
-  return <span className="kwb">{word}</span>;
+  // The bigger first letter is a real span (not ::first-letter) so PNG export keeps it.
+  return (
+    <span className="kwb">
+      <span className="kwbFirst">{word.charAt(0)}</span>
+      {word.slice(1)}
+    </span>
+  );
 }
 
 function renderCaps(text: string, keyPrefix: string): React.ReactNode[] {

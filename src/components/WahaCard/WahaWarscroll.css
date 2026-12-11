@@ -63,6 +63,10 @@
   text-rendering: optimizeLegibility;
   text-align: left;
 }
+/* Only while exporting a PNG (see WahaWarscroll.tsx): thickens image-rendered text to match the screen. */
+.datasheet.wahaExport {
+  -webkit-text-stroke: 0.25px currentColor;
+}
 /* User text can contain long unbroken words; never let them widen the card. */
 .datasheet .wsLegend,
 .datasheet .abBody,
@@ -446,6 +450,9 @@ table.stretchTable {
 }
 
 /* ---------- keyword small caps ---------- */
+/* Wahapedia uses inline-block + ::first-letter. Here keywords are plain inline with a real first-letter span:
+   it looks the same on screen, and the PNG export (html-to-image) copies it faithfully, whereas it drops
+   ::first-letter and freezes inline-block widths, which left gaps after keywords. */
 .kwb {
   line-height: 0.95;
   font-family: "Minion-Pro", cursive;
@@ -453,9 +460,9 @@ table.stretchTable {
   font-style: normal;
   font-weight: bold;
   text-transform: uppercase;
-  display: inline-block;
+  display: inline;
 }
-.kwb::first-letter {
+.kwbFirst {
   font-size: 1.35em;
 }
 .kwb2_ {
@@ -465,7 +472,7 @@ table.stretchTable {
   font-style: normal;
   font-weight: bold;
   text-transform: uppercase;
-  display: inline-block;
+  display: inline;
 }
 .kwb4 {
   line-height: 0.95;
@@ -474,5 +481,5 @@ table.stretchTable {
   font-style: normal;
   font-weight: bold;
   text-transform: uppercase;
-  display: inline-block;
+  display: inline;
 }

@@ -294,6 +294,9 @@ const WahaWarscroll: React.FC = () => {
     const node = ref.current;
     if (node) {
       // The on-screen scale is a transform on an ancestor, so the export is always full size.
+      // Browsers draw text into images without ClearType, so it comes out thinner than on screen;
+      // .wahaExport adds a hairline text stroke while exporting to make up the weight.
+      node.classList.add("wahaExport");
       toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" })
         .then((url) => {
           const a = document.createElement("a");
@@ -301,7 +304,8 @@ const WahaWarscroll: React.FC = () => {
           a.download = (c.warscrollName || "warscroll") + "_Warscroll.png";
           a.click();
         })
-        .catch((e) => console.error("PNG export failed", e));
+        .catch((e) => console.error("PNG export failed", e))
+        .finally(() => node.classList.remove("wahaExport"));
     }
     dispatch(resetDownload());
   }, [triggerDownload, dispatch, c.warscrollName]);
