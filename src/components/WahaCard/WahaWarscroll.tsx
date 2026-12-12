@@ -8,6 +8,7 @@ import { Ability } from "../Abilities/Abilities";
 import { AbilityLineColor } from "../Abilities/AbilitiesInfo";
 import { initialBattleProfile } from "../BattleProfile/BattleProfileSlice";
 import { MeleeWeaponStats } from "../Weapons/MeleeWeapons";
+import { weaponAbilityList } from "../Weapons/WeaponAbilities";
 import { RangedWeaponStats } from "../Weapons/RangedWeapons";
 import RichText, { KeywordList } from "./WahaRichText";
 import { withExactStyles } from "./exactStyles";
@@ -182,7 +183,7 @@ function WeaponRows({
         const range = ranged ? (w as RangedWeaponStats).range : "";
         const nameB = ranged ? "wsBorderL" : "wsBorderN";
         // The weapon form defaults the ability to "-"; like Wahapedia, show nothing for a weapon without one.
-        const ability = /^[\s\-–—]*$/.test(w.ability ?? "") ? "" : w.ability;
+        const ability = weaponAbilityList(w.ability).join(", ");
         return (
           <tbody key={i} className={`bkg bkg${i % 2}`}>
             <tr className="wsDataRow wsDataRow_short">

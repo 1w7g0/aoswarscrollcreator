@@ -18,3 +18,13 @@ export const WeaponAbilities = [
   "Crit (Mortal)",
   "Shoot in Combat",
 ];
+
+/** "Crit (Mortal), Charge (+1 Damage)" -> list of abilities. A blank or "-" ability means none. */
+export const weaponAbilityList = (text: string | undefined | null): string[] =>
+  (text ?? "")
+    .split(/,\s*(?![^()]*\))/) // commas inside brackets, e.g. "Crit (2 Hits, Mortal)", stay put
+    .map((a) => a.trim())
+    .filter((a) => a && !/^[-–—]+$/.test(a));
+
+/** The reverse, for storing: nothing selected is stored as an empty string. */
+export const joinWeaponAbilities = (list: string[]): string => weaponAbilityList(list.join(", ")).join(", ");

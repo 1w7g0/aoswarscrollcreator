@@ -1,4 +1,4 @@
-import { WeaponAbilities } from "./WeaponAbilities";
+import { WeaponAbilities, weaponAbilityList, joinWeaponAbilities } from "./WeaponAbilities";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { setAllWeaponNames, setMeleeWeapons } from "./WeaponsSlice";
@@ -89,7 +89,7 @@ export default function MeleeWeapons() {
             toWound: "",
             rend: "-",
             damage: "",
-            ability: "-",
+            ability: "",
             isBattleDamaged: false,
             isOverride: false,
             override: [],
@@ -351,7 +351,8 @@ export default function MeleeWeapons() {
                 fullWidth
                 freeSolo
                 multiple
-                onChange={(_e, newValue) => handleInputMeleeChange(index, "ability", newValue.join(", "))}
+                value={weaponAbilityList(weapon.ability)}
+                onChange={(_e, newValue) => handleInputMeleeChange(index, "ability", joinWeaponAbilities(newValue))}
                 renderTags={(value, props) =>
                   value.map((option, index) => <Chip label={option} {...props({ index })} />)
                 }

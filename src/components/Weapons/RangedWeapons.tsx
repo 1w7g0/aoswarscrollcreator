@@ -1,4 +1,4 @@
-import { WeaponAbilities } from "./WeaponAbilities";
+import { WeaponAbilities, weaponAbilityList, joinWeaponAbilities } from "./WeaponAbilities";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { setAllWeaponNames, setRangedWeapons } from "./WeaponsSlice";
@@ -83,7 +83,7 @@ export default function RangedWeapons() {
             toWound: "",
             rend: "-",
             damage: "",
-            ability: "-",
+            ability: "",
             isBattleDamaged: false,
             isOverride: false,
             override: [],
@@ -365,7 +365,8 @@ export default function RangedWeapons() {
                 fullWidth
                 freeSolo
                 multiple
-                onChange={(_e, newValue) => handleInputRangedChange(index, "ability", newValue.join(", "))}
+                value={weaponAbilityList(weapon.ability)}
+                onChange={(_e, newValue) => handleInputRangedChange(index, "ability", joinWeaponAbilities(newValue))}
                 renderTags={(value, props) =>
                   value.map((option, index) => <Chip label={option} {...props({ index })} />)
                 }
