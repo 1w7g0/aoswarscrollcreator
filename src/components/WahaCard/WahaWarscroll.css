@@ -345,10 +345,22 @@ table.stretchTable {
   font-weight: bold;
 }
 /* main1.css global: ul { margin-block: 0.5em; padding-inline-start: 30px; } */
-.datasheet ul {
+.datasheet ul,
+.datasheet ol {
   margin-block: 0.5em;
   margin-inline: 0;
   padding-inline-start: 30px;
+}
+.datasheet li > ul,
+.datasheet li > ol {
+  margin-block: 0;
+  padding-inline-start: 20px;
+}
+/* The lore column is centred: keep bullets next to their text. */
+.datasheet .wsLegend ul,
+.datasheet .wsLegend ol {
+  list-style-position: inside;
+  padding-inline-start: 0;
 }
 .wsLoadoutBody {
   font-weight: normal;

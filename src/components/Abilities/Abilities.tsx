@@ -918,6 +918,7 @@ export default function Abilities() {
                 multiline
                 value={ability.effect_desc}
                 onChange={(e) => handleInputAbilityChange(index, "effect_desc", e.target.value)}
+                helperText='Any text box: start a line with "- " for a bullet or "1. " for a numbered list; indent 2 spaces to nest. **bold**, *italic*.'
                 sx={{ mb: 1 }}
               ></TextField>
               {/* Keywords instructions */}

@@ -4,7 +4,7 @@ import React from "react";
  * Light formatting for warscroll text, Wahapedia style:
  *  - ALL-CAPS words (SHOOT, INFANTRY, WARD...) render as small-caps keywords
  *  - **bold** and *italic*
- *  - "- " / "• " at line start renders a bullet
+ *  - "- ", "• " or "* " at line start renders a bullet, "1." / "1)" a numbered item; indent 2 spaces to nest
  *  - new lines are kept
  */
 const CAPS_WORD = /(\b[A-Z][A-Z'’!-]*[A-Z!](?:\s*\(\d+[+/]?\d*\))?)/g;
@@ -51,27 +51,62 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   });
 }
 
+// A list line: optional indent, then "-", "•", "*" or "1." / "1)", then a space.
+const LIST_LINE = /^([ \t]*)(?:([-•*])|(\d+)[.)])\s+(.*)$/;
+
+interface ListItem {
+  depth: number;
+  ordered: boolean;
+  start: number;
+  text: string;
+}
+
+/** Builds nested <ul>/<ol> from consecutive list lines; deeper-indented lines become sub-lists. */
+function renderList(items: ListItem[], key: string): React.ReactNode {
+  const base = items[0].depth;
+  const lis: React.ReactNode[] = [];
+  let i = 0;
+  while (i < items.length) {
+    const item = items[i++];
+    const children: ListItem[] = [];
+    while (i < items.length && items[i].depth > base) children.push(items[i++]);
+    lis.push(
+      <li key={i}>
+        {renderInline(item.text, `${key}-${i}`)}
+        {children.length > 0 && renderList(children, `${key}-${i}s`)}
+      </li>
+    );
+  }
+  return items[0].ordered ? (
+    <ol key={key} className="wsBullets" start={items[0].start}>
+      {lis}
+    </ol>
+  ) : (
+    <ul key={key} className="wsBullets">
+      {lis}
+    </ul>
+  );
+}
+
 export default function RichText({ text }: { text: string }) {
   if (!text) return null;
   const lines = text.split(/\r?\n/);
   const nodes: React.ReactNode[] = [];
-  let bullets: string[] = [];
+  let items: ListItem[] = [];
   const flush = (key: string) => {
-    if (bullets.length) {
-      nodes.push(
-        <ul key={key} className="wsBullets">
-          {bullets.map((b, i) => (
-            <li key={i}>{renderInline(b, `${key}-${i}`)}</li>
-          ))}
-        </ul>
-      );
-      bullets = [];
+    if (items.length) {
+      nodes.push(renderList(items, key));
+      items = [];
     }
   };
   lines.forEach((line, i) => {
-    const m = line.match(/^\s*[-•]\s+(.*)$/);
+    const m = line.match(LIST_LINE);
     if (m) {
-      bullets.push(m[1]);
+      const depth = Math.floor(m[1].replace(/\t/g, "  ").length / 2); // 2 spaces or a tab per level
+      const ordered = !!m[3];
+      // A new list starts when a top-level line switches between bullets and numbers.
+      if (items.length && depth <= items[0].depth && items[0].ordered !== ordered) flush(`ul${i}`);
+      items.push({ depth, ordered, start: ordered ? Number(m[3]) : 1, text: m[4] });
       return;
     }
     flush(`ul${i}`);
