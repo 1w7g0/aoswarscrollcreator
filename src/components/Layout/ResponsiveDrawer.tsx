@@ -15,7 +15,10 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 
 import ExportData from "../HandleData/ExportData";
-import { ImportData, applyWarscrollData } from "../HandleData/ImportData";
+import { ImportData } from "../HandleData/ImportData";
+import { newSheet, whenSheetsReady } from "../HandleData/SheetLibrary";
+import SheetsDialog from "./SheetsDialog";
+import LibraryBooks from "@mui/icons-material/LibraryBooks";
 import {
   createShareLink,
   readShareLink,
@@ -24,7 +27,7 @@ import {
   SHARE_EXPIRY_DAYS,
 } from "../HandleData/ShareLink";
 import Tooltip from "@mui/material/Tooltip";
-import { store, persistor } from "../../store/store";
+import { store } from "../../store/store";
 import LinkIcon from "@mui/icons-material/Link";
 import Snackbar from "@mui/material/Snackbar";
 
@@ -62,14 +65,18 @@ export default function ResponsiveDrawer() {
     }
   };
 
-  // Open a warscroll from a share link once saved state has loaded, so it isn't overwritten.
+  const [sheetsOpen, setSheetsOpen] = React.useState(false);
+
+  // Start the sheet library, then open any share link as its own sheet (so it never overwrites one).
+  // Also on hash changes, so pasting a link into a tab already on the site works.
   React.useEffect(() => {
-    if (!isShareLink()) return;
-    const load = () =>
+    let cancelled = false;
+    const openLink = () => {
+      if (cancelled || !isShareLink()) return;
       readShareLink()
         .then((data) => {
-          if (!data) return;
-          applyWarscrollData(store.dispatch, data);
+          if (!data || typeof data !== "object") return;
+          newSheet(data);
           clearShareLink();
           setToast("Loaded shared warscroll");
         })
@@ -82,17 +89,14 @@ export default function ResponsiveDrawer() {
               : "That share link is broken or couldn't be loaded"
           );
         });
-    if (persistor.getState().bootstrapped) {
-      load();
-      return;
-    }
-    const unsubscribe = persistor.subscribe(() => {
-      if (persistor.getState().bootstrapped) {
-        unsubscribe();
-        load();
-      }
-    });
-    return unsubscribe;
+    };
+    const onLink = () => whenSheetsReady().then(openLink);
+    onLink();
+    window.addEventListener("hashchange", onLink);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hashchange", onLink);
+    };
   }, []);
 
   const handleDownload = () => {
@@ -326,7 +330,10 @@ export default function ResponsiveDrawer() {
             }}
           ></Box>
 
-          {/* Save / load / export */}
+          {/* Sheets / save / load / export */}
+          <Button color="inherit" startIcon={<LibraryBooks />} onClick={() => setSheetsOpen(true)} sx={{ mr: 1 }}>
+            {"Sheets"}
+          </Button>
           <Button color="inherit" startIcon={<CloudDownload />} onClick={() => exportData()} sx={{ mr: 1 }}>
             {"Save JSON"}
           </Button>
@@ -351,6 +358,7 @@ export default function ResponsiveDrawer() {
           </Button>
         </Toolbar>
       </AppBar>
+      <SheetsDialog open={sheetsOpen} onClose={() => setSheetsOpen(false)} />
       <Snackbar
         open={!!toast}
         autoHideDuration={7000}

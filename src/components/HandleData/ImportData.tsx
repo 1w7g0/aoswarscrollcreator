@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
-import { useDispatch } from "react-redux";
 import { AppDispatch, loadWarscroll, WARSCROLL_KEYS } from "../../store/store";
+import { newSheet } from "./SheetLibrary";
 
 /**
  * Loads a saved warscroll (JSON file or share link) into the store, replacing the current one completely:
@@ -18,7 +18,6 @@ export const applyWarscrollData = (dispatch: AppDispatch, data: unknown) => {
 };
 
 export const ImportData = () => {
-  const dispatch = useDispatch<AppDispatch>();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -31,7 +30,9 @@ export const ImportData = () => {
           console.error("File content is empty");
           return;
         }
-        applyWarscrollData(dispatch, JSON.parse(fileContent));
+        const data = JSON.parse(fileContent);
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Not a warscroll");
+        newSheet(data); // opens as its own sheet instead of overwriting the one being edited
       } catch (error) {
         console.error("Error parsing JSON:", error);
       } finally {
