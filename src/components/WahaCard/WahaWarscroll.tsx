@@ -10,6 +10,7 @@ import { initialBattleProfile } from "../BattleProfile/BattleProfileSlice";
 import { MeleeWeaponStats } from "../Weapons/MeleeWeapons";
 import { RangedWeaponStats } from "../Weapons/RangedWeapons";
 import RichText, { KeywordList } from "./WahaRichText";
+import { withExactStyles } from "./exactStyles";
 import { factionColor } from "../GrandAlliances/FactionColors";
 import "./WahaWarscroll.css";
 
@@ -304,7 +305,7 @@ const WahaWarscroll: React.FC = () => {
       // Browsers draw text into images without ClearType, so it comes out thinner than on screen;
       // .wahaExport adds a hairline text stroke while exporting to make up the weight.
       node.classList.add("wahaExport");
-      toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" })
+      withExactStyles(() => toPng(node, { pixelRatio: 2, backgroundColor: "#ffffff" }))
         .then((url) => {
           const a = document.createElement("a");
           a.href = url;
