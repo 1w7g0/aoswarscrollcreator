@@ -180,16 +180,18 @@ function WeaponRows({
         const o = (w.isOverride ? w.override?.[0] : undefined) as Record<string, boolean> | undefined;
         const range = ranged ? (w as RangedWeaponStats).range : "";
         const nameB = ranged ? "wsBorderL" : "wsBorderN";
+        // The weapon form defaults the ability to "-"; like Wahapedia, show nothing for a weapon without one.
+        const ability = /^[\s\-–—]*$/.test(w.ability ?? "") ? "" : w.ability;
         return (
           <tbody key={i} className={`bkg bkg${i % 2}`}>
             <tr className="wsDataRow wsDataRow_short">
               <td colSpan={7} style={{ borderWidth: 0 }}>
                 {w.name}
-                {w.ability && (
+                {ability && (
                   <>
                     {" ["}
                     <span className="wsWeaponAbility">
-                      <RichText text={w.ability} />
+                      <RichText text={ability} />
                     </span>
                     {"]"}
                   </>
@@ -201,11 +203,11 @@ function WeaponRows({
               <td className={`wsDataCell_short ${nameB}${u}`} />
               <td className={`wsDataCell_long ${nameB}${u}`}>
                 {w.name}
-                {w.ability && (
+                {ability && (
                   <>
                     <br />
                     <span className="wsWeaponAbility">
-                      <RichText text={w.ability} />
+                      <RichText text={ability} />
                     </span>
                   </>
                 )}
