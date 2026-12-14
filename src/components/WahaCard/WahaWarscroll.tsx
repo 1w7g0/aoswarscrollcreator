@@ -10,7 +10,7 @@ import { initialBattleProfile } from "../BattleProfile/BattleProfileSlice";
 import { MeleeWeaponStats } from "../Weapons/MeleeWeapons";
 import { weaponAbilityList } from "../Weapons/WeaponAbilities";
 import { RangedWeaponStats } from "../Weapons/RangedWeapons";
-import RichText, { KeywordList } from "./WahaRichText";
+import RichText, { Keyword, KeywordList } from "./WahaRichText";
 import { withExactStyles } from "./exactStyles";
 import { factionColor } from "../GrandAlliances/FactionColors";
 import "./WahaWarscroll.css";
@@ -142,14 +142,18 @@ function AbilityBlock({ ability, last }: { ability: Ability; last: boolean }) {
         )}
       </div>
       {keywords.length > 0 && (
-        <div className="abKeywords" style={{ borderColor: color }}>
-          <div className="abKeywordsHeader" style={{ backgroundColor: color }}>
-            {"KEYWORDS"}
-          </div>
-          <div className="abKeywordsBodyText">
-            <KeywordList items={keywords} />
-          </div>
-        </div>
+        <table className="abKeywords" style={{ borderColor: color }}>
+          <tbody>
+            <tr>
+              <td className="abKeywordsHeader" style={{ backgroundColor: color }}>
+                <Keyword word="KEYWORDS" />
+              </td>
+              <td className="abKeywordsBodyText">
+                <KeywordList items={keywords} />
+              </td>
+            </tr>
+          </tbody>
+        </table>
       )}
       {/* Wahapedia spaces abilities with <div><br></div>, except after the last one */}
       {!last && (
